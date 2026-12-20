@@ -5,6 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-20
+
+### Added
+
+- Requires the core 0.10.0: a `GET` answers an `ETag` and `304` to a matching `If-None-Match`; `If-Match` on
+  `PATCH`, `PUT` or `DELETE` answers `412` when the resource changed. `AGENTS.md` and the skills describe it.
+- `TRUSTED_PROXIES` in `.env.example`: behind a load balancer, the rate limit counts each client by its own
+  address.
+
+### Security
+
+- The skill `orbel-sessions` checks credentials against a stored hash (`bcrypt`) and answers the same `401` to a
+  wrong email and a wrong password.
+
 ## [0.9.1] - 2026-12-20
 
 ### Fixed
@@ -137,7 +151,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.9.1...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/orbelhq/go/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/orbelhq/go/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/orbelhq/go/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/orbelhq/go/compare/v0.8.2...v0.8.3
