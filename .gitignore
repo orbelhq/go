@@ -1,3 +1,4 @@
 .env
 /api
 coverage.out
+/storage/database.sqlite*

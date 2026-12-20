@@ -11,6 +11,8 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Empty the cache | `orbel cache:clear` |
+| Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate:status` lists them) |
+| Write the next migration | `orbel make:migration create_posts` |
 | Verify the work | `orbel check` (gofmt, go vet, golangci-lint, tests) |
 | Build a single binary | `go build -o api ./cmd/api` |
 
@@ -30,6 +32,12 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - A domain never imports another domain directly; it receives what it needs through its constructor.
 - Middlewares are standard `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`;
   `app.Use(orbel.CORS())` lets browsers call the API from other origins.
+- Database: `STORAGE_DRIVER=json` keeps the tables in `storage/data/*.json`, enough to prototype; with
+  `STORAGE_DRIVER=database` the same repositories use the database of `DB_CONNECTION` (SQLite in
+  `storage/database.sqlite` by default). Each table is created by a migration, `database/migrations/*.sql`, applied
+  by `orbel migrate`. The driver is imported in `routes/api.go`; for PostgreSQL or MySQL, import
+  `github.com/jackc/pgx/v5/stdlib` or `github.com/go-sql-driver/mysql` there. Raw SQL goes through `app.DB`
+  (`database/sql`).
 - Cache: `cache.Remember(app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
 - Sign-in: `app.Sessions.Start(orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
   answers 401 without `Authorization: Bearer <token>`, the handler reads `r.Session().Data`.
@@ -59,7 +67,8 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 | Resource | `Resource` function of the package | `users.Resource(user)` |
 | Handler | `Handler`, built by `NewHandler(app)` | `users.Handler` |
 | Methods | `List`, `Get`, `Create`, `Update`, `Delete` | `user.Get` |
-| Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
+| Table | Plural, snake_case, from the model | `users` (`storage/data/users.json` or the table `users`) |
+| Migration | Numbered, snake_case | `database/migrations/0002_create_posts.sql` |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
 | Files | snake_case | `user.go`, `handler.go`, `resource.go` |
 
