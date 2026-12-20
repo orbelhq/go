@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- `HOST=127.0.0.1` in `.env.example`: the API answers this computer only. The Dockerfile and `compose.yaml` set
+  `HOST=0.0.0.0` inside the container, whose port stays published on `127.0.0.1` of the host.
+- CI job `Security`: `govulncheck` on the code, the SQLite driver and Go.
+- Dependabot updates the Go modules and the images of the Dockerfile every week.
+
 ## [0.8.0] - 2026-12-20
 
 ### Changed
