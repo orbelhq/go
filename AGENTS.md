@@ -55,7 +55,10 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Sign-in: `app.Sessions.Start(r.Context(), orbel.JSON{"user_id": id})` returns the session and its `Token`;
   `.RequireSession()` on a route answers 401 without `Authorization: Bearer <token>`, the handler reads
   `r.Session().Data`.
-- Rate limit: `app.Use(app.Throttle(60, time.Minute))` in `routes/api.go`. Deprecate a version with
+- Concurrent changes: a `GET` answers an `ETag`; a client sends it back in `If-Match` on `PATCH`, `PUT` or
+  `DELETE`, and gets `412` when someone changed the resource in between. Nothing to write in the handler.
+- Rate limit: `app.Use(app.Throttle(60, time.Minute))` in `routes/api.go`; behind a load balancer, set
+  `TRUSTED_PROXIES` so that each client is counted by its own address. Deprecate a version with
   `app.Deprecate(1, since, sunset)` next to `app.Version(...)`, two `time.Time`.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `res := api.Get("/v1/users")`, then compare `res.Status`, `res.Header` and the

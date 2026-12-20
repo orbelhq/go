@@ -27,4 +27,6 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
 | `nil, err` | `204` |
 | `nil, problem.New(409, "Already published.")` | an RFC 9457 problem |
 
-An unknown id answers `404` by itself from the store. Never write to the response by hand.
+An unknown id answers `404` by itself from the store. A `GET` answers an `ETag` (and `304` to a matching
+`If-None-Match`); `If-Match` on `PATCH`, `PUT` or `DELETE` answers `412` when the resource changed. Never write to
+the response by hand.
