@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Start a project with `orbel new my-api --lang=go`, then `orbel serve`: README and AGENTS.md use the global
+  `orbel` command.
+
 ## [0.2.0] - 2026-12-20
 
 ### Added
