@@ -5,8 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-20
+
 ### Security
 
+- Requires the core 0.8.1, which listens on `HOST` (`127.0.0.1` by default).
 - `HOST=127.0.0.1` in `.env.example`: the API answers this computer only. The Dockerfile and `compose.yaml` set
   `HOST=0.0.0.0` inside the container, whose port stays published on `127.0.0.1` of the host.
 - CI job `Security`: `govulncheck` on the code, the SQLite driver and Go.
@@ -102,7 +105,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/orbelhq/go/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/orbelhq/go/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/orbelhq/go/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/go/compare/v0.5.0...v0.6.0
