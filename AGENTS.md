@@ -1,0 +1,74 @@
+# AGENTS.md
+
+This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It only serves JSON.
+
+## Commands
+
+| Task | Command |
+| --- | --- |
+| Serve the API on http://localhost:8000 | `go run ./cmd/orbel serve` |
+| List the routes | `go run ./cmd/orbel routes` (add `--json` for machines) |
+| Verify the work | `go run ./cmd/orbel check` (gofmt, go vet, golangci-lint, tests) |
+| Build a single binary | `go build -o api ./cmd/api` |
+
+A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to read results.
+`golangci-lint` must be installed: https://golangci-lint.run/docs/welcome/install/.
+
+## Where code goes
+
+- `routes/v1.go` is the contract of version 1, served under `/v1`: one line per route. A new version is a new
+  file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
+- One package per business domain in `internal/`: `internal/users/` holds the model, the resource and the
+  controller of users.
+- Services are wired by hand in the controller constructor: `NewController(app)` builds what its actions use.
+- A domain never imports another domain directly; it receives what it needs through its constructor.
+- Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
+  `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
+
+## How to add an endpoint
+
+1. Add one line in `routes/vN.go` with `.Summary()` and `.Rules()` for any input.
+2. Add an action to the controller: `func (c *Controller) Show(r *orbel.Request) (any, error)`. Read the path with
+   `r.ID()` (or `r.Int("user_id")`, `r.Param("slug")`), the validated body or query with `r.Input()`, the page
+   with `r.Page()`.
+3. Return a resource: `return Resource(user), err`, or `orbel.Collection(users, Resource)` for a page. A `POST`
+   answers `201` with `Location`, the others `200`. Return `nil, err` for `204`.
+4. An unknown id answers 404 by itself (`Get`, `Update`, `Delete`). Return `problem.New(409, "...")` for other
+   errors: they render as RFC 9457 problem details.
+5. Add a test, then run `go run ./cmd/orbel check`.
+
+## Models and names
+
+| Element | Name | Example |
+| --- | --- | --- |
+| Package | Plural, lowercase | `internal/users/` |
+| Model | Singular struct, json tags in snake_case | `User` |
+| Resource | `Resource` function of the package | `users.Resource(user)` |
+| Controller | `Controller`, built by `NewController(app)` | `users.Controller` |
+| Actions | `Index`, `Show`, `Store`, `Update`, `Destroy` | `user.Show` |
+| Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
+| Route | Plural, kebab-case | `/v1/users/{id}` |
+| Files | snake_case | `user.go`, `controller.go`, `resource.go` |
+
+- A model is a plain struct with an `ID int` field tagged `json:"id"`, and no logic about storage or JSON shape.
+- `data.NewRepository[User](app.Storage)` stores the model and gives `Paginate`, `Get`, `Create`, `Update` and
+  `Delete`.
+- A list filters and sorts with the rules of its route (`"name": "string", "sort": "in:id,-id"`) and
+  `c.users.Paginate(r.Page(), r.Input())`.
+- Actions return a resource, never the model: the resource is the public JSON contract.
+
+## Rules
+
+| Rule | Meaning |
+| --- | --- |
+| `required`, `nullable` | must be sent and not empty; may be `null` |
+| `string`, `integer`, `numeric`, `boolean`, `array` | type of the value |
+| `email`, `url`, `date`, `uuid` | format of a string (`date` is `2026-12-31`) |
+| `min:3`, `max:80` | length of a string, value of a number, count of an array |
+| `in:a,b` | one of the values |
+| `unique:users` | no other row of the table holds the value |
+
+## Limits
+
+golangci-lint (`.golangci.yml`) enforces them: functions ≤ 30 lines, files ≤ 300 lines, ≤ 4 parameters,
+complexity ≤ 10, nesting ≤ 3, lines ≤ 120 characters, no duplicated block. Never add `//nolint`.
