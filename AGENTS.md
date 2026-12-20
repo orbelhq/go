@@ -19,8 +19,8 @@ A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to 
 - `routes/v1.go` is the contract of version 1, served under `/v1`: one line per route. A new version is a new
   file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
 - One package per business domain in `internal/`: `internal/users/` holds the model, the resource and the
-  controller of users.
-- Services are wired by hand in the controller constructor: `NewController(app)` builds what its actions use.
+  handler of users.
+- Services are wired by hand in the handler constructor: `NewHandler(app)` builds what its methods use.
 - A domain never imports another domain directly; it receives what it needs through its constructor.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
@@ -28,8 +28,8 @@ A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to 
 ## How to add an endpoint
 
 1. Add one line in `routes/vN.go` with `.Summary()` and `.Rules()` for any input.
-2. Add an action to the controller: `func (c *Controller) Show(r *orbel.Request) (any, error)`. Read the path with
-   `r.ID()` (or `r.Int("user_id")`, `r.Param("slug")`), the validated body or query with `r.Input()`, the page
+2. Add a method to the handler: `func (h *Handler) Get(r *orbel.Request) (any, error)`. Read the path with
+   `r.ID()` (or `r.Int("user_id")`, `r.PathValue("slug")`), the validated body or query with `r.Input()`, the page
    with `r.Page()`.
 3. Return a resource: `return Resource(user), err`, or `orbel.Collection(users, Resource)` for a page. A `POST`
    answers `201` with `Location`, the others `200`. Return `nil, err` for `204`.
@@ -44,18 +44,18 @@ A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to 
 | Package | Plural, lowercase | `internal/users/` |
 | Model | Singular struct, json tags in snake_case | `User` |
 | Resource | `Resource` function of the package | `users.Resource(user)` |
-| Controller | `Controller`, built by `NewController(app)` | `users.Controller` |
-| Actions | `Index`, `Show`, `Store`, `Update`, `Destroy` | `user.Show` |
+| Handler | `Handler`, built by `NewHandler(app)` | `users.Handler` |
+| Methods | `List`, `Get`, `Create`, `Update`, `Delete` | `user.Get` |
 | Table | Plural, snake_case, from the model | `users` (`storage/data/users.json`) |
 | Route | Plural, kebab-case | `/v1/users/{id}` |
-| Files | snake_case | `user.go`, `controller.go`, `resource.go` |
+| Files | snake_case | `user.go`, `handler.go`, `resource.go` |
 
 - A model is a plain struct with an `ID int` field tagged `json:"id"`, and no logic about storage or JSON shape.
 - `data.NewRepository[User](app.Storage)` stores the model and gives `Paginate`, `Get`, `Create`, `Update` and
   `Delete`.
 - A list filters and sorts with the rules of its route (`"name": "string", "sort": "in:id,-id"`) and
-  `c.users.Paginate(r.Page(), r.Input())`.
-- Actions return a resource, never the model: the resource is the public JSON contract.
+  `h.users.Paginate(r.Page(), r.Input())`.
+- Handlers return a resource, never the model: the resource is the public JSON contract.
 
 ## Rules
 
