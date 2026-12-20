@@ -11,6 +11,7 @@ WORKDIR /app
 COPY --from=build /api /app/api
 COPY --chown=nonroot:nonroot storage /app/storage
 COPY database /app/database
-ENV APP_ENV=production PORT=8000
+# Listen on every interface of the container: the port is published on 127.0.0.1 of the host only.
+ENV APP_ENV=production HOST=0.0.0.0 PORT=8000
 EXPOSE 8000
 ENTRYPOINT ["/app/api"]
