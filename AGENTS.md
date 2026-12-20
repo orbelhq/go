@@ -8,6 +8,8 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 | --- | --- |
 | Serve the API on http://localhost:8000 | `orbel serve` |
 | List the routes | `orbel routes` (add `--json` for machines) |
+| Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
+| Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Verify the work | `orbel check` (gofmt, go vet, golangci-lint, tests) |
 | Build a single binary | `go build -o api ./cmd/api` |
 
@@ -25,6 +27,8 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
   handler of users.
 - Services are wired by hand in the handler constructor: `NewHandler(app)` builds what its methods use.
 - A domain never imports another domain directly; it receives what it needs through its constructor.
+- Middlewares are standard `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`;
+  `app.Use(orbel.CORS())` lets browsers call the API from other origins.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
 

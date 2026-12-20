@@ -30,6 +30,8 @@ curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
 curl localhost:8000/v1/users
 ```
 
+Or open http://localhost:8000/docs to read and try every route.
+
 `orbel list` shows every command, and [AGENTS.md](AGENTS.md) explains where code goes. Without the `orbel`
 command, `go run ./cmd/orbel` takes the same arguments.
 
