@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-20
+
+### Fixed
+
+- Requires the core 0.8.3: a damaged cache file is read as a missing entry, so the rate limit no longer answers
+  `500` to a client until its window ends.
+
 ## [0.8.2] - 2026-12-20
 
 ### Fixed
@@ -111,7 +118,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.2...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.3...HEAD
+[0.8.3]: https://github.com/orbelhq/go/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/orbelhq/go/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/orbelhq/go/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/orbelhq/go/compare/v0.7.0...v0.8.0
