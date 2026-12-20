@@ -1,10 +1,10 @@
 package users_test
 
 import (
+	"net/http"
 	"path/filepath"
 	"testing"
 
-	orbel "github.com/orbelhq/go-framework"
 	"github.com/orbelhq/go-framework/database"
 	"github.com/orbelhq/go-framework/orbeltest"
 
@@ -12,8 +12,7 @@ import (
 )
 
 func TestTheUsersAreStoredInTheDatabase(t *testing.T) {
-	t.Setenv("DB_CONNECTION", "sqlite")
-	t.Setenv("DB_DATABASE", filepath.Join(t.TempDir(), "database.sqlite"))
+	t.Setenv("DATABASE_URL", "sqlite:"+filepath.Join(t.TempDir(), "database.sqlite"))
 	t.Setenv("STORAGE_DRIVER", "database")
 
 	app, err := routes.API()
@@ -28,7 +27,19 @@ func TestTheUsersAreStoredInTheDatabase(t *testing.T) {
 
 	api := orbeltest.New(t, routes.API)
 
-	api.Post("/v1/users", orbel.JSON{"email": "ada@example.com", "name": "Ada"}).AssertCreated()
-	api.Get("/v1/users?name=Ada").AssertJSONPath("meta.total", 1)
-	api.Post("/v1/users", orbel.JSON{"email": "ada@example.com", "name": "Ada"}).AssertUnprocessable()
+	if created := api.Post("/v1/users", ada); created.Status != http.StatusCreated {
+		t.Fatalf("POST /v1/users = %d; body: %s", created.Status, created.Body)
+	}
+
+	var list page
+
+	api.Get("/v1/users?name=Ada").Decode(&list)
+
+	if list.Meta.Total != 1 {
+		t.Errorf("?name=Ada total = %d, want 1", list.Meta.Total)
+	}
+
+	if again := api.Post("/v1/users", ada); again.Status != http.StatusUnprocessableEntity {
+		t.Errorf("a second POST with the same email = %d, want 422", again.Status)
+	}
 }

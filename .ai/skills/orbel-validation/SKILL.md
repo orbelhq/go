@@ -1,28 +1,40 @@
 ---
 name: orbel-validation
-description: Validate the input of an Orbel Go endpoint with rules. Use when a route takes a body, a query string or an uploaded file.
+description: Validate the input of an Orbel Go endpoint with validate tags. Use when a route takes a body, a query string or an uploaded file.
 ---
 
 # Validate input
 
-Rules are text on the route: `.Rules(orbel.Rules{"email": "required|email|unique:users", "name": "string|max:80"})`.
-Only the fields that have rules reach `r.Input()`. A failure answers `422` with every failing field:
+The input is a struct of the domain, in `params.go`, declared on the route with `.Input(CreateParams{})`:
+
+```go
+type CreateParams struct {
+	Email string `json:"email" validate:"required,email,unique=users"`
+	Name  string `json:"name" validate:"required,max=80"`
+}
+```
+
+The handler reads it typed: `params := orbel.Input[CreateParams](r)`. Only the fields of the struct reach it. A
+failure answers `422` with every failing field, before the handler runs:
 `{"errors": {"email": ["The email field must be a valid email address."]}}`.
 
-| Rule | Meaning |
+The type comes from the Go type of the field: `string`, `int`, `float64`, `bool`, a slice, or
+`*multipart.FileHeader` for a file. The `validate` tag adds:
+
+| Tag | Meaning |
 | --- | --- |
 | `required`, `nullable` | must be sent and not empty; may be `null` |
-| `string`, `integer`, `numeric`, `boolean`, `array` | type of the value |
 | `email`, `url`, `date`, `uuid` | format of a string (`date` is `2026-12-31`) |
-| `min:3`, `max:80` | length of a string, value of a number, count of an array, size of a file in KB |
-| `in:a,b` | one of the values; `"sort": "in:id,-id,name"` allows the sorts of a list |
-| `unique:users` | no other row of the table holds the value |
-| `file`, `image` | an uploaded file; a JPEG, PNG, GIF or WebP image, read from its content |
+| `min=3`, `max=80` | length of a string, value of a number, count of a slice, size of a file in KB |
+| `oneof=id -id name` | one of the values, separated by spaces; a `Sort` field of a list allows its sorts |
+| `unique=users` | no other row of the table holds the value |
+| `image` | a JPEG, PNG, GIF or WebP image, read from its content |
 
-A query string is typed by its rules: `?rank=2` with `integer` gives `2`. On a `PATCH`, leave out `required`.
+A query string is typed by its field: `?rank=2` on a `Rank int` gives `2`. On a `PATCH`, the fields are pointers
+with `omitempty` and leave out `required`: only the fields sent change.
 
 ## Uploads
 
-A route with `file` or `image` takes `multipart/form-data`. Store the file with
-`path, err := app.Upload(r.Input().File("avatar"), "avatars")`: it keeps a random name in `storage/uploads/avatars`
-and returns `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model.
+A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`. Store the file with
+`path, err := app.Upload(params.Avatar, "avatars")`: it keeps a random name in `storage/uploads/avatars` and
+returns `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model.

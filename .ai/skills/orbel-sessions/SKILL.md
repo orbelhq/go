@@ -10,10 +10,12 @@ r.Post("/sessions", func(r *orbel.Request) (any, error) {
 	// check the credentials first
 	session, err := app.Sessions.Start(r.Context(), orbel.JSON{"user_id": user.ID})
 
-	return orbel.JSON{"token": session.Token}, err
+	return SessionResponse{Token: session.Token}, err
 })
 r.Get("/me", me).RequireSession()
 ```
+
+`SessionResponse` is a struct of the domain with a `Token string` field tagged `json:"token"`.
 
 - `.RequireSession()` answers `401` without `Authorization: Bearer <token>`; the handler reads
   `r.Session().Data`. Logout: `app.Sessions.End(r.Context(), r.Session().Token)`.
