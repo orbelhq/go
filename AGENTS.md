@@ -10,6 +10,7 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 | List the routes | `orbel routes` (add `--json` for machines) |
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
+| Empty the cache | `orbel cache:clear` |
 | Verify the work | `orbel check` (gofmt, go vet, golangci-lint, tests) |
 | Build a single binary | `go build -o api ./cmd/api` |
 
@@ -29,6 +30,11 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - A domain never imports another domain directly; it receives what it needs through its constructor.
 - Middlewares are standard `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`;
   `app.Use(orbel.CORS())` lets browsers call the API from other origins.
+- Cache: `cache.Remember(app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
+- Sign-in: `app.Sessions.Start(orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
+  answers 401 without `Authorization: Bearer <token>`, the handler reads `r.Session().Data`.
+- Rate limit: `app.Use(orbel.Throttle(app.Cache, 60, time.Minute))` in `routes/api.go`. Deprecate a version with
+  `app.Deprecate(1, "2026-12-20", "2027-07-01")` next to `app.Version(...)`.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
 
