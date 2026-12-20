@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-20
+
 ### Security
 
 - Requires the core 0.11.0, with its security headers, and Go 1.26.12, the first 1.26 release without a known
@@ -163,7 +165,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/orbelhq/go/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/orbelhq/go/compare/v0.9.1...v0.10.0
 [0.9.1]: https://github.com/orbelhq/go/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/orbelhq/go/compare/v0.8.3...v0.9.0
