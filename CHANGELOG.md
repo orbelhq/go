@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-20
+
 ### Changed
 
 - Start a project with `orbel new my-api --lang=go`, then `orbel serve`: README and AGENTS.md use the global
@@ -23,5 +25,6 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/orbelhq/go/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/orbelhq/go/releases/tag/v0.2.0
