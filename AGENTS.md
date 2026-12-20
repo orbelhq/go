@@ -6,12 +6,15 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 
 | Task | Command |
 | --- | --- |
-| Serve the API on http://localhost:8000 | `go run ./cmd/orbel serve` |
-| List the routes | `go run ./cmd/orbel routes` (add `--json` for machines) |
-| Verify the work | `go run ./cmd/orbel check` (gofmt, go vet, golangci-lint, tests) |
+| Serve the API on http://localhost:8000 | `orbel serve` |
+| List the routes | `orbel routes` (add `--json` for machines) |
+| Verify the work | `orbel check` (gofmt, go vet, golangci-lint, tests) |
 | Build a single binary | `go build -o api ./cmd/api` |
 
-A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to read results.
+`orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `go run ./cmd/orbel`
+with the same arguments.
+
+A task is finished only when `orbel check` passes. Use `--json` to read results.
 `golangci-lint` must be installed: https://golangci-lint.run/docs/welcome/install/.
 
 ## Where code goes
@@ -35,7 +38,7 @@ A task is finished only when `go run ./cmd/orbel check` passes. Use `--json` to 
    answers `201` with `Location`, the others `200`. Return `nil, err` for `204`.
 4. An unknown id answers 404 by itself (`Get`, `Update`, `Delete`). Return `problem.New(409, "...")` for other
    errors: they render as RFC 9457 problem details.
-5. Add a test, then run `go run ./cmd/orbel check`.
+5. Add a test, then run `orbel check`.
 
 ## Models and names
 
