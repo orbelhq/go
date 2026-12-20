@@ -4,7 +4,7 @@ package routes
 
 import (
 	orbel "github.com/orbelhq/go-framework"
-	_ "modernc.org/sqlite" // The SQLite driver of DB_CONNECTION=sqlite; swap it for the driver of your database.
+	_ "modernc.org/sqlite" // The SQLite driver of DATABASE_URL=sqlite:...; swap it for the driver of your database.
 
 	"app/internal/users"
 )

@@ -5,6 +5,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
+### Changed
+
+- Requires the core 0.9.0. The users domain follows the Go way: typed inputs `CreateParams`, `UpdateParams` and
+  `ListParams` with `validate` tags in `params.go`, declared with `.Input(...)` and read with `orbel.Input[T](r)`;
+  a `Response` struct with `NewResponse` in `response.go` (`resource.go` is removed); `data.Store` built by
+  `NewHandler(app.Storage)`; plain Go tests that compare `Status`, `Header` and the decoded body.
+- `DATABASE_URL` replaces `DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME` and `DB_PASSWORD`
+  in `.env.example`: `sqlite:storage/database.sqlite` by default.
+- `AGENTS.md` and the skills describe params, responses, `validate` tags and plain tests.
+
 ## [0.8.3] - 2026-12-20
 
 ### Fixed
@@ -118,7 +130,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.3...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/orbelhq/go/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/orbelhq/go/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/orbelhq/go/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/orbelhq/go/compare/v0.8.0...v0.8.1
