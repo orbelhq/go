@@ -9,6 +9,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Requires the core 0.11.0, with its security headers, and Go 1.26.12, the first 1.26 release without a known
   vulnerability of the standard library. The Dockerfile pins its images by digest, from `golang:1.26.12`.
+- Requires the core 0.11.1: an MCP tool call goes through the middlewares, `POST /mcp` takes JSON from its own
+  origin only, a route without a file answers 415 to a form, `If-Match` reads the `GET` route with its session,
+  `make:api` writes no code taken from the OpenAPI document, and an upload keeps its extension only from an
+  allowlist. `AGENTS.md`, the skill `orbel-validation` and `.env.example` describe what changes for the API.
 - The API limits each client to 60 requests a minute (`app.Throttle`), and the email of a user to 254 characters.
 - `.env.example` and `compose.yaml` warn that `APP_DEBUG=true` is for development only; `.env.example` shows
   `sslmode=verify-full` for a remote PostgreSQL.

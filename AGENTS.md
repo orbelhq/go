@@ -120,7 +120,7 @@ The `validate` tag of each field of the params; the type comes from the Go type 
 | `image` | a JPEG, PNG, GIF or WebP image (`multipart/form-data`) |
 | `min=3`, `max=80` | length of a string, value of a number, count of a slice, size of a file in KB |
 | `oneof=draft published` | one of the values, separated by spaces |
-| `unique=users` | no other row of the table holds the value |
+| `unique=users` | no other row of the table holds the value; keep a `UNIQUE` constraint in the migration too |
 
 A wrong input answers 422 with the errors of each field, before the handler runs.
 

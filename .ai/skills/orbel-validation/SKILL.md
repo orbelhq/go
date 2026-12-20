@@ -27,7 +27,7 @@ The type comes from the Go type of the field: `string`, `int`, `float64`, `bool`
 | `email`, `url`, `date`, `uuid` | format of a string (`date` is `2026-12-31`) |
 | `min=3`, `max=80` | length of a string, value of a number, count of a slice, size of a file in KB |
 | `oneof=id -id name` | one of the values, separated by spaces; a `Sort` field of a list allows its sorts |
-| `unique=users` | no other row of the table holds the value |
+| `unique=users` | no other row of the table holds the value; keep a `UNIQUE` constraint in the migration too |
 | `image` | a JPEG, PNG, GIF or WebP image, read from its content |
 
 A query string is typed by its field: `?rank=2` on a `Rank int` gives `2`. On a `PATCH`, the fields are pointers
@@ -35,6 +35,7 @@ with `omitempty` and leave out `required`: only the fields sent change.
 
 ## Uploads
 
-A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`. Store the file with
-`path, err := app.Upload(params.Avatar, "avatars")`: it keeps a random name in `storage/uploads/avatars` and
-returns `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model.
+A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`; any other route answers
+415 to it. The stored file keeps its extension only when it is a known document, image, sound, video or
+archive. Store the file with `path, err := app.Upload(params.Avatar, "avatars")`: it keeps a random name in
+`storage/uploads/avatars` and returns `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model.
