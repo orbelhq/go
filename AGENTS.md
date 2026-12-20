@@ -10,6 +10,12 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 | List the routes | `orbel routes` (add `--json` for machines) |
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
+| Add a domain (model, resource, handler, routes, test) | `orbel make:resource Product name:string price:float` |
+| Fill the tables with fake rows | `orbel db:seed` |
+| Show the versions and settings | `orbel about` |
+| Start, follow and stop with Docker | `orbel up`, `orbel logs -f api`, `orbel down` |
+| Install the skills for the coding agents | `orbel ai:install` |
+| MCP server for the coding agents (in `.mcp.json`) | `orbel mcp` |
 | Empty the cache | `orbel cache:clear` |
 | Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate:status` lists them) |
 | Write the next migration | `orbel make:migration create_posts` |
@@ -24,10 +30,12 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 
 ## Where code goes
 
-- `routes/v1.go` is the contract of version 1, served under `/v1`: one line per route. A new version is a new
-  file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
-- One package per business domain in `internal/`: `internal/users/` holds the model, the resource and the
-  handler of users.
+- `routes/` is the contract of the API. `routes/v1.go` declares version 1, served under `/v1`: one line per
+  domain, `userRoutes(r, app)`. The routes of a domain are in its own file, `routes/users.go`: one line per route
+  with its summary, rules and `.Returns(users.Example)`. A new version is a new file, `routes/v2.go`, declared in
+  `routes/api.go` with `app.Version(2, V2)`.
+- One package per business domain in `internal/`: `internal/users/` holds the model, the resource, the handler,
+  the seed and the tests of users.
 - Services are wired by hand in the handler constructor: `NewHandler(app)` builds what its methods use.
 - A domain never imports another domain directly; it receives what it needs through its constructor.
 - Middlewares are standard `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`;
@@ -38,6 +46,9 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
   by `orbel migrate`. The driver is imported in `routes/api.go`; for PostgreSQL or MySQL, import
   `github.com/jackc/pgx/v5/stdlib` or `github.com/go-sql-driver/mysql` there. Raw SQL goes through `app.DB`
   (`database/sql`).
+- Seeds: `func Seed(seed *data.Seeder)` in `internal/<domain>/seed.go`, added with `app.Seeds(users.Seed)` in
+  `routes/api.go`; `orbel db:seed` runs them.
+- Uploads: `app.Upload(r.Input().File("avatar"), "avatars")` stores the file in `storage/uploads/avatars`.
 - Cache: `cache.Remember(app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
 - Sign-in: `app.Sessions.Start(orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
   answers 401 without `Authorization: Bearer <token>`, the handler reads `r.Session().Data`.
@@ -46,9 +57,15 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
 
+## Skills
+
+Read the skill that matches the task, in `.ai/skills/` (copied to `.claude/skills/` and `.agents/skills/` by
+`orbel ai:install`): `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-data`, `orbel-testing`,
+`orbel-sessions`, `orbel-mcp`, `orbel-versioning`.
+
 ## How to add an endpoint
 
-1. Add one line in `routes/vN.go` with `.Summary()` and `.Rules()` for any input.
+1. Add one line in `routes/<domain>.go` with `.Summary()`, `.Rules()` for any input and `.Returns()`.
 2. Add a method to the handler: `func (h *Handler) Get(r *orbel.Request) (any, error)`. Read the path with
    `r.ID()` (or `r.Int("user_id")`, `r.PathValue("slug")`), the validated body or query with `r.Input()`, the page
    with `r.Page()`.
@@ -86,7 +103,8 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 | `required`, `nullable` | must be sent and not empty; may be `null` |
 | `string`, `integer`, `numeric`, `boolean`, `array` | type of the value |
 | `email`, `url`, `date`, `uuid` | format of a string (`date` is `2026-12-31`) |
-| `min:3`, `max:80` | length of a string, value of a number, count of an array |
+| `file`, `image` | an uploaded file (`multipart/form-data`); a JPEG, PNG, GIF or WebP image |
+| `min:3`, `max:80` | length of a string, value of a number, count of an array, size of a file in KB |
 | `in:a,b` | one of the values |
 | `unique:users` | no other row of the table holds the value |
 

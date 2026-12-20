@@ -9,8 +9,8 @@
 
 ## About
 
-The starting point of an Orbel API in Go. Clone it, then write your routes in `routes/v1.go` and your code in
-`internal/`. The core lives in [orbelhq/go-framework](https://github.com/orbelhq/go-framework).
+The starting point of an Orbel API in Go. Add a domain with `orbel make:resource Product name:string`, or write
+your routes in `routes/` and your code in `internal/`. The core lives in [orbelhq/go-framework](https://github.com/orbelhq/go-framework).
 
 ## Getting Started
 
@@ -19,7 +19,8 @@ You need Go 1.26 or later, Git, and the `orbel` command ([install it](https://gi
 ```bash
 orbel new my-api --lang=go
 cd my-api
-orbel serve
+orbel ai:install   # copies the skills of .ai/skills for your coding agent
+orbel serve        # or orbel up, with Docker
 ```
 
 Then try it:

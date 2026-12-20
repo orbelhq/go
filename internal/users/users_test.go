@@ -65,3 +65,13 @@ func TestHealthAnswersOk(t *testing.T) {
 
 	api.Get("/health").AssertOk().AssertJSONPath("data.status", "ok")
 }
+
+func TestTheSeedAddsTwentyUsers(t *testing.T) {
+	api := orbeltest.New(t, routes.API)
+
+	if counts, err := routes.API().Seed(); err != nil || counts["users"] != 20 {
+		t.Fatalf("Seed() = %v, %v", counts, err)
+	}
+
+	api.Get("/v1/users").AssertOk().AssertJSONPath("meta.total", 20)
+}

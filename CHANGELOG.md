@@ -5,6 +5,26 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+### Added
+
+- `internal/users/seed.go` (`app.Seeds(users.Seed)`, 20 fake users for `orbel db:seed`) and `users.Example`,
+  which documents the responses with `.Returns(...)` in the OpenAPI document and `/docs`.
+- `Dockerfile` (static binary on distroless, non-root), `compose.yaml` and `.dockerignore`: `orbel up`,
+  `orbel logs -f api`, `orbel down`.
+- `.mcp.json` (`go run ./cmd/orbel mcp`) and the skills of `.ai/skills`: `orbel-domain`, `orbel-endpoint`,
+  `orbel-validation`, `orbel-data`, `orbel-testing`, `orbel-sessions`, `orbel-mcp`, `orbel-versioning`, copied
+  for the agents by `orbel ai:install`.
+- `SESSION_COOKIE=false` in `.env.example`; `storage/uploads` ignored by Git.
+
+### Changed
+
+- Requires `github.com/orbelhq/go-framework` v0.6.0: uploads, cookie sessions with CSRF, `orbel db:seed`,
+  `orbel make:resource`, `orbel mcp`, `.Returns(...)` and `orbel ai:install`.
+- `routes/v1.go` holds one line per domain, `userRoutes(r, app)`; the routes of users are in `routes/users.go`, the
+  file `orbel make:resource` writes for a new domain.
+
 ## [0.5.0] - 2026-12-20
 
 ### Added
@@ -52,7 +72,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/orbelhq/go/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/orbelhq/go/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/orbelhq/go/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/orbelhq/go/compare/v0.2.1...v0.3.0
