@@ -11,6 +11,7 @@ This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It o
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
 | Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
 | Add a domain (model, resource, handler, routes, test) | `orbel make:resource Product name:string price:float` |
+| Create the domains of an OpenAPI document (design first) | `orbel make:api openapi.json` |
 | Fill the tables with fake rows | `orbel db:seed` |
 | Show the versions and settings | `orbel about` |
 | Start, follow and stop with Docker | `orbel up`, `orbel logs -f api`, `orbel down` |

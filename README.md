@@ -9,7 +9,8 @@
 
 ## About
 
-The starting point of an Orbel API in Go. Add a domain with `orbel make:resource Product name:string`, or write
+The starting point of an Orbel API in Go. Add a domain with `orbel make:resource Product name:string`, create the domains of an OpenAPI
+document with `orbel make:api openapi.json`, or write
 your routes in `routes/` and your code in `internal/`. The core lives in [orbelhq/go-framework](https://github.com/orbelhq/go-framework).
 
 ## Getting Started

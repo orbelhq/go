@@ -19,7 +19,12 @@ It writes, from the model name in PascalCase and its fields (`string`, `int`, `f
 | `internal/products/products_test.go` | An HTTP test of the routes |
 | `routes/products.go` | `productRoutes(r, app)`: one line per route, with rules and `.Returns(...)` |
 
-Then add `productRoutes(r, app)` to `V1` in `routes/v1.go` and run `orbel check`.
+It adds `productRoutes(r, app)` to `V1` in `routes/v1.go`. Run `orbel check` after it.
+
+Design first: `orbel make:api openapi.json` does the same for each `POST /v1/products` of an OpenAPI document in
+JSON, with the rules read from the schema of its body (required fields, types, formats, lengths, enums). A route
+of `/v2/...` gets `routes/v2.go` and its `app.Version(2, V2)` line. A domain already in `internal/` is left as it
+is.
 
 - A domain never imports another domain: it receives what it needs in `NewHandler(app)`.
 - Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`; list the posts of a

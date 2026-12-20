@@ -48,6 +48,9 @@ linters:
 
       - path: _test\.go
         linters: [dupl, funlen, lll]
+      # The routes of each domain follow the same shape on purpose: one line per route, as make:resource writes them.
+      - path: ^routes/
+        linters: [dupl]
 
 formatters:
   enable:
