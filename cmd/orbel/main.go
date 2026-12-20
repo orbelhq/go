@@ -10,5 +10,5 @@ import (
 )
 
 func main() {
-	os.Exit(console.Run(routes.API(), os.Args[1:]))
+	os.Exit(console.Run(routes.API, os.Args[1:]))
 }

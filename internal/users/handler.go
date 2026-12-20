@@ -17,33 +17,33 @@ func NewHandler(app *orbel.App) *Handler {
 
 // List answers GET /v1/users: the users, 20 per page (?page=2), filtered and sorted (?name=Ada&sort=-id).
 func (h *Handler) List(r *orbel.Request) (any, error) {
-	users, err := h.users.Paginate(r.Page(), r.Input())
+	users, err := h.users.Paginate(r.Context(), r.Page(), r.Input())
 
 	return orbel.Collection(users, Resource), err
 }
 
 // Get answers GET /v1/users/1: one user.
 func (h *Handler) Get(r *orbel.Request) (any, error) {
-	user, err := h.users.Get(r.ID())
+	user, err := h.users.Get(r.Context(), r.ID())
 
 	return Resource(user), err
 }
 
 // Create answers POST /v1/users: creates a user from the validated body, answers 201 with its Location.
 func (h *Handler) Create(r *orbel.Request) (any, error) {
-	user, err := h.users.Create(r.Input())
+	user, err := h.users.Create(r.Context(), r.Input())
 
 	return Resource(user), err
 }
 
 // Update answers PATCH /v1/users/1: changes the fields sent.
 func (h *Handler) Update(r *orbel.Request) (any, error) {
-	user, err := h.users.Update(r.ID(), r.Input())
+	user, err := h.users.Update(r.Context(), r.ID(), r.Input())
 
 	return Resource(user), err
 }
 
 // Delete answers DELETE /v1/users/1: deletes the user, answers 204.
 func (h *Handler) Delete(r *orbel.Request) (any, error) {
-	return nil, h.users.Delete(r.ID())
+	return nil, h.users.Delete(r.Context(), r.ID())
 }

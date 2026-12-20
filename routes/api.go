@@ -10,10 +10,15 @@ import (
 )
 
 // API is the application with every version of its routes, and the seeds of orbel db:seed.
-func API() *orbel.App {
-	app := orbel.New()
+func API() (*orbel.App, error) {
+	app, err := orbel.New()
+
+	if err != nil {
+		return nil, err
+	}
+
 	app.Version(1, V1)
 	app.Seeds(users.Seed)
 
-	return app
+	return app, nil
 }

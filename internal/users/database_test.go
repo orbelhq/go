@@ -16,9 +16,13 @@ func TestTheUsersAreStoredInTheDatabase(t *testing.T) {
 	t.Setenv("DB_DATABASE", filepath.Join(t.TempDir(), "database.sqlite"))
 	t.Setenv("STORAGE_DRIVER", "database")
 
-	app := routes.API()
+	app, err := routes.API()
 
-	if _, err := database.Migrate(app.DB, app.Dialect, "../../database/migrations"); err != nil {
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := database.Migrate(t.Context(), app.DB, app.Dialect, "../../database/migrations"); err != nil {
 		t.Fatal(err)
 	}
 

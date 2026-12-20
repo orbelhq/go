@@ -16,8 +16,8 @@ func TestAUserIsCreatedListedChangedThenDeleted(t *testing.T) {
 	api.Post("/v1/users", orbel.JSON{"email": "ada@example.com", "name": "Ada"}).
 		AssertCreated().
 		AssertHeader("Location", "/v1/users/1")
-	api.Get("/v1/users").AssertOk().AssertJSONPath("data", []any{ada})
-	api.Patch("/v1/users/1", orbel.JSON{"name": "Ada L."}).AssertOk().AssertJSONPath("data.name", "Ada L.")
+	api.Get("/v1/users").AssertOK().AssertJSONPath("data", []any{ada})
+	api.Patch("/v1/users/1", orbel.JSON{"name": "Ada L."}).AssertOK().AssertJSONPath("data.name", "Ada L.")
 	api.Delete("/v1/users/1").AssertNoContent()
 	api.Get("/v1/users/1").AssertNotFound()
 }
@@ -39,7 +39,7 @@ func TestAnEmailIsUsedOnlyOnce(t *testing.T) {
 	api.Post("/v1/users", orbel.JSON{"email": "ada@example.com", "name": "Other"}).
 		AssertUnprocessable().
 		AssertJSONPath("errors.email", []string{"The email field is already taken."})
-	api.Patch("/v1/users/1", orbel.JSON{"email": "ada@example.com"}).AssertOk()
+	api.Patch("/v1/users/1", orbel.JSON{"email": "ada@example.com"}).AssertOK()
 }
 
 func TestAnInvalidUserIsRejectedWith422(t *testing.T) {
@@ -63,15 +63,21 @@ func TestTheAcceptVersionHeaderSelectsTheVersion(t *testing.T) {
 func TestHealthAnswersOk(t *testing.T) {
 	api := orbeltest.New(t, routes.API)
 
-	api.Get("/health").AssertOk().AssertJSONPath("data.status", "ok")
+	api.Get("/health").AssertOK().AssertJSONPath("data.status", "ok")
 }
 
 func TestTheSeedAddsTwentyUsers(t *testing.T) {
 	api := orbeltest.New(t, routes.API)
 
-	if counts, err := routes.API().Seed(); err != nil || counts["users"] != 20 {
+	app, err := routes.API()
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if counts, err := app.Seed(t.Context()); err != nil || counts["users"] != 20 {
 		t.Fatalf("Seed() = %v, %v", counts, err)
 	}
 
-	api.Get("/v1/users").AssertOk().AssertJSONPath("meta.total", 20)
+	api.Get("/v1/users").AssertOK().AssertJSONPath("meta.total", 20)
 }

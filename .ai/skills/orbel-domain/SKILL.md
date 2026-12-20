@@ -28,5 +28,5 @@ is.
 
 - A domain never imports another domain: it receives what it needs in `NewHandler(app)`.
 - Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`; list the posts of a
-  user with `h.posts.Paginate(r.Page(), orbel.JSON{"user_id": id})`.
+  user with `h.posts.Paginate(r.Context(), r.Page(), orbel.JSON{"user_id": id})`.
 - Handlers return `Resource(model)`, never the model.

@@ -15,7 +15,7 @@ func TestAProductIsCreated(t *testing.T) {
 		AssertCreated().
 		AssertHeader("Location", "/v1/products/1").
 		AssertJSONPath("data.name", "Lamp")
-	api.Get("/v1/products?sort=-id").AssertOk().AssertJSONPath("meta.total", 1)
+	api.Get("/v1/products?sort=-id").AssertOK().AssertJSONPath("meta.total", 1)
 	api.Post("/v1/products", orbel.JSON{}).AssertUnprocessable().
 		AssertJSONPath("errors.name", []string{"The name field is required."})
 }
