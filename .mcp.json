@@ -1,0 +1,8 @@
+{
+    "mcpServers": {
+        "orbel": {
+            "command": "go",
+            "args": ["run", "./cmd/orbel", "mcp"]
+        }
+    }
+}

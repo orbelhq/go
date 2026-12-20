@@ -1,15 +1,19 @@
-// Package routes is the contract of the API: one file per version, v1.go, v2.go...
+// Package routes is the contract of the API: one file per version, v1.go, v2.go..., and the routes of each domain
+// in its own file, users.go.
 package routes
 
 import (
 	orbel "github.com/orbelhq/go-framework"
 	_ "modernc.org/sqlite" // The SQLite driver of DB_CONNECTION=sqlite; swap it for the driver of your database.
+
+	"app/internal/users"
 )
 
-// API is the application with every version of its routes.
+// API is the application with every version of its routes, and the seeds of orbel db:seed.
 func API() *orbel.App {
 	app := orbel.New()
 	app.Version(1, V1)
+	app.Seeds(users.Seed)
 
 	return app
 }

@@ -10,3 +10,6 @@ func Resource(user User) orbel.JSON {
 		"name":  user.Name,
 	}
 }
+
+// Example is a user as the API shows it, for the documentation of the routes.
+var Example = Resource(User{ID: 1, Email: "ada@example.com", Name: "Ada Lovelace"})
