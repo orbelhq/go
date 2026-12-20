@@ -5,6 +5,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-20
+
+### Added
+
+- `orbel make:api openapi.json` in `AGENTS.md`, `README.md` and the skill `orbel-domain`.
+
+### Changed
+
+- Requires `github.com/orbelhq/go-framework` v0.7.0: `orbel make:api`, panics answered as a 500 problem,
+  server timeouts.
+- `dupl` skips `routes/`: the routes of each domain share one shape on purpose.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added
@@ -72,7 +84,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/orbelhq/go/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/go/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/orbelhq/go/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/orbelhq/go/compare/v0.3.0...v0.4.0
