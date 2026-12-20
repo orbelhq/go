@@ -3,6 +3,8 @@
 package routes
 
 import (
+	"time"
+
 	orbel "github.com/orbelhq/go-framework"
 	_ "modernc.org/sqlite" // The SQLite driver of DATABASE_URL=sqlite:...; swap it for the driver of your database.
 
@@ -17,6 +19,8 @@ func API() (*orbel.App, error) {
 		return nil, err
 	}
 
+	// Each client, by IP address, makes 60 requests a minute at most: 429 with Retry-After beyond.
+	app.Use(app.Throttle(60, time.Minute))
 	app.Version(1, V1)
 	app.Seeds(users.Seed)
 

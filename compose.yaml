@@ -4,6 +4,7 @@ services:
     build: .
     ports:
       - "127.0.0.1:${PORT:-8000}:8000"
+    # .env is for development: APP_DEBUG=true stays on the 127.0.0.1 port above, never on a public one.
     env_file:
       - path: .env
         required: false

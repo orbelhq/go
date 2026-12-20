@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Requires the core 0.11.0, with its security headers, and Go 1.26.12, the first 1.26 release without a known
+  vulnerability of the standard library. The Dockerfile pins its images by digest, from `golang:1.26.12`.
+- The API limits each client to 60 requests a minute (`app.Throttle`), and the email of a user to 254 characters.
+- `.env.example` and `compose.yaml` warn that `APP_DEBUG=true` is for development only; `.env.example` shows
+  `sslmode=verify-full` for a remote PostgreSQL.
+
 ## [0.10.0] - 2026-12-20
 
 ### Added
