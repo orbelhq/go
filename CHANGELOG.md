@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-20
+
+### Added
+
+- The SQLite driver (`modernc.org/sqlite`, pure Go) imported in `routes/api.go`, `DB_CONNECTION=sqlite` and
+  `STORAGE_DRIVER=json` in `.env.example`, and the migration `database/migrations/0001_create_users.sql`:
+  `orbel migrate`, then `STORAGE_DRIVER=database` stores the users in `storage/database.sqlite`.
+
+### Changed
+
+- Requires `github.com/orbelhq/go-framework` v0.5.0: the SQL database, `orbel migrate`, `orbel migrate:status`
+  and `orbel make:migration`.
+
 ## [0.4.0] - 2026-12-20
 
 ### Changed
@@ -39,7 +52,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/orbelhq/go/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/orbelhq/go/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/orbelhq/go/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/orbelhq/go/compare/v0.2.0...v0.2.1
