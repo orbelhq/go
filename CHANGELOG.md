@@ -5,10 +5,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
 ### Added
 
-- A users domain in `internal/users/`: model, resource and a full CRUD controller, stored in
-  `storage/data/users.json`, with HTTP tests.
+- A users domain in `internal/users/`: model, resource and a handler with a full CRUD (`List`, `Get`,
+  `Create`, `Update`, `Delete`), stored in `storage/data/users.json`, with HTTP tests.
 - `routes/v1.go`, the contract of version 1, and `routes/api.go`, which declares the versions.
 - `cmd/api`, the API as a single binary, and `cmd/orbel`, the project command (`list`, `routes`, `check`, `serve`).
+- Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
+
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/orbelhq/go/releases/tag/v0.2.0

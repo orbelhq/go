@@ -1,4 +1,4 @@
-// Package users holds everything about users: the model, its resource and the actions of its routes.
+// Package users holds everything about users: the model, its resource and the handler of its routes.
 package users
 
 // User is a user. Its JSON shape is Resource, the public contract of the API.
