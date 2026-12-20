@@ -47,16 +47,16 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
   by `orbel migrate`. The driver is imported in `routes/api.go`; for PostgreSQL or MySQL, import
   `github.com/jackc/pgx/v5/stdlib` or `github.com/go-sql-driver/mysql` there. Raw SQL goes through `app.DB`
   (`database/sql`).
-- Seeds: `func Seed(seed *data.Seeder)` in `internal/<domain>/seed.go`, added with `app.Seeds(users.Seed)` in
+- Seeds: `func Seed(ctx context.Context, seed *data.Seeder)` in `internal/<domain>/seed.go`, added with `app.Seeds(users.Seed)` in
   `routes/api.go`; `orbel db:seed` runs them.
 - Uploads: `app.Upload(r.Input().File("avatar"), "avatars")` stores the file in `storage/uploads/avatars`.
-- Cache: `cache.Remember(app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
-- Sign-in: `app.Sessions.Start(orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
+- Cache: `cache.Remember(ctx, app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
+- Sign-in: `app.Sessions.Start(r.Context(), orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
   answers 401 without `Authorization: Bearer <token>`, the handler reads `r.Session().Data`.
 - Rate limit: `app.Use(orbel.Throttle(app.Cache, 60, time.Minute))` in `routes/api.go`. Deprecate a version with
   `app.Deprecate(1, "2026-12-20", "2027-07-01")` next to `app.Version(...)`.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
-  `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOk()`.
+  `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOK()`.
 
 ## Skills
 
@@ -92,9 +92,9 @@ Read the skill that matches the task, in `.ai/skills/` (copied to `.claude/skill
 
 - A model is a plain struct with an `ID int` field tagged `json:"id"`, and no logic about storage or JSON shape.
 - `data.NewRepository[User](app.Storage)` stores the model and gives `Paginate`, `Get`, `Create`, `Update` and
-  `Delete`.
+  `Delete`, each with the request context first: `h.users.Get(r.Context(), r.ID())`.
 - A list filters and sorts with the rules of its route (`"name": "string", "sort": "in:id,-id"`) and
-  `h.users.Paginate(r.Page(), r.Input())`.
+  `h.users.Paginate(r.Context(), r.Page(), r.Input())`.
 - Handlers return a resource, never the model: the resource is the public JSON contract.
 
 ## Rules

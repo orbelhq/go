@@ -6,7 +6,7 @@ description: Store the data of an Orbel Go API (JSON files or SQL, migrations, s
 # Store data
 
 `data.NewRepository[Product](app.Storage)` gives `Paginate`, `Get`, `Create`, `Update` and `Delete` on the table
-`products`, named after the model.
+`products`, named after the model. Each takes the request context first: `h.products.Get(r.Context(), r.ID())`.
 
 | `.env` | Where rows live |
 | --- | --- |
@@ -34,7 +34,7 @@ price <= ?", max)` (`$1` on PostgreSQL). Paginate every list; never query inside
 
 ## Seeds
 
-A domain has `func Seed(seed *data.Seeder)` in `internal/<domain>/seed.go`, added in `routes/api.go` with
-`app.Seeds(products.Seed)`. `seed.Table("products", 20, func(fake *data.Fake, n int) data.Row {...})` with
+A domain has `func Seed(ctx context.Context, seed *data.Seeder)` in `internal/<domain>/seed.go`, added in `routes/api.go` with
+`app.Seeds(products.Seed)`. `seed.Table(ctx, "products", 20, func(fake *data.Fake, n int) data.Row {...})` with
 `fake.Name()`, `fake.Email()`, `fake.Sentence(6)`, `fake.Number(1, 100)`, `fake.Bool()`, `fake.Date()`,
 `data.Pick(fake, values)`. `orbel db:seed` runs them.

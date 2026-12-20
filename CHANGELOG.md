@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Go idioms of the core 0.8: `routes.API()` returns `(*orbel.App, error)`, `cmd/api` stops with the error of
+  `app.Run()` (which now shuts down gracefully on SIGTERM), `cmd/orbel` passes `routes.API` to `console.Run`.
+- The handlers pass `r.Context()` to the repository, `users.Seed` takes a `context.Context`, the tests use
+  `AssertOK`. `AGENTS.md` and the skills show the context first.
+- The lint allows 5 parameters: 4, plus the `context.Context`.
+
 ## [0.7.0] - 2026-12-20
 
 ### Added
