@@ -9,6 +9,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Start a project with `orbel new my-api --lang=go`, then `orbel serve`: README and AGENTS.md use the global
   `orbel` command.
+- Requires `github.com/orbelhq/go-framework` v0.2.1, whose `list --json` gives the version the global `orbel`
+  command reads.
 
 ## [0.2.0] - 2026-12-20
 
