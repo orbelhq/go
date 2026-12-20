@@ -3,6 +3,7 @@ package users_test
 import (
 	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/orbelhq/go-framework/data"
@@ -161,5 +162,26 @@ func TestTheSeedAddsTwentyUsers(t *testing.T) {
 
 	if list.Meta.Total != 20 {
 		t.Errorf("total = %d, want 20", list.Meta.Total)
+	}
+}
+
+func TestALongEmailIsRejected(t *testing.T) {
+	api := orbeltest.New(t, routes.API)
+	long := users.CreateParams{Email: strings.Repeat("a", 250) + "@example.com", Name: "Ada"}
+
+	var body invalid
+
+	api.Post("/v1/users", long).Decode(&body)
+
+	if want := []string{"The email field must be at most 254 characters."}; !reflect.DeepEqual(body.Errors["email"], want) {
+		t.Errorf("errors of a long email = %v", body.Errors)
+	}
+}
+
+func TestEachClientIsLimitedTo60RequestsAMinute(t *testing.T) {
+	res := orbeltest.New(t, routes.API).Get("/v1/users")
+
+	if res.Header.Get("RateLimit-Limit") != "60" || res.Header.Get("RateLimit-Remaining") != "59" {
+		t.Errorf("rate limit headers = %v", res.Header)
 	}
 }

@@ -15,7 +15,7 @@ your routes in `routes/` and your code in `internal/`. The core lives in [orbelh
 
 ## Getting Started
 
-You need Go 1.26 or later, Git, and the `orbel` command ([install it](https://github.com/orbelhq/cli)):
+You need Go 1.26.12 or later, Git, and the `orbel` command ([install it](https://github.com/orbelhq/cli)):
 
 ```bash
 orbel new my-api --lang=go
