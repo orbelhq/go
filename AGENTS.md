@@ -53,7 +53,7 @@ A task is finished only when `orbel check` passes. Use `--json` to read results.
 - Cache: `cache.Remember(ctx, app.Cache, "key", time.Hour, compute)`; `orbel cache:clear` empties `storage/cache`.
 - Sign-in: `app.Sessions.Start(r.Context(), orbel.JSON{"user_id": id})` returns the token; `.RequireSession()` on a route
   answers 401 without `Authorization: Bearer <token>`, the handler reads `r.Session().Data`.
-- Rate limit: `app.Use(orbel.Throttle(app.Cache, 60, time.Minute))` in `routes/api.go`. Deprecate a version with
+- Rate limit: `app.Use(app.Throttle(60, time.Minute))` in `routes/api.go`. Deprecate a version with
   `app.Deprecate(1, "2026-12-20", "2027-07-01")` next to `app.Version(...)`.
 - Tests: one HTTP test per endpoint next to the code (`internal/users/users_test.go`), with
   `orbeltest.New(t, routes.API)`: `api.Get("/v1/users").AssertOK()`.

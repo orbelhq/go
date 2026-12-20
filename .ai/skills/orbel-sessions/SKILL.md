@@ -21,5 +21,5 @@ r.Get("/me", me).RequireSession()
 - For a browser, `SESSION_COOKIE=true`: give the cookie with `r.SetCookie(app.Sessions.Cookie(session))` and
   return `session.CSRF()`; the browser sends it in `X-CSRF-Token` on every `POST`, `PUT`, `PATCH` and `DELETE`.
   Remove it on logout with `r.SetCookie(app.Sessions.Cookie(nil))`.
-- Rate limit: `app.Use(orbel.Throttle(app.Cache, 60, time.Minute))` in `routes/api.go` answers `429`.
+- Rate limit: `app.Use(app.Throttle(60, time.Minute))` in `routes/api.go` answers `429`.
 - Browsers of other origins: `app.Use(orbel.CORS("https://app.example.com"))`.

@@ -5,12 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-20
+
 ### Changed
 
-- Go idioms of the core 0.8: `routes.API()` returns `(*orbel.App, error)`, `cmd/api` stops with the error of
+- Requires the core 0.8.0. `routes.API()` returns `(*orbel.App, error)`, `cmd/api` stops with the error of
   `app.Run()` (which now shuts down gracefully on SIGTERM), `cmd/orbel` passes `routes.API` to `console.Run`.
 - The handlers pass `r.Context()` to the repository, `users.Seed` takes a `context.Context`, the tests use
   `AssertOK`. `AGENTS.md` and the skills show the context first.
+- `AGENTS.md` and the skill `orbel-sessions` show the rate limit as `app.Use(app.Throttle(60, time.Minute))`.
 - The lint allows 5 parameters: 4, plus the `context.Context`.
 
 ## [0.7.0] - 2026-12-20
@@ -92,7 +95,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/orbelhq/go/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/orbelhq/go/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/orbelhq/go/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/orbelhq/go/compare/v0.4.0...v0.5.0
