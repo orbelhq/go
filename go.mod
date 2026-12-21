@@ -3,7 +3,7 @@ module app
 go 1.26.12
 
 require (
-	github.com/orbelhq/go-framework v0.11.1
+	github.com/orbelhq/go-framework v0.12.0
 	modernc.org/sqlite v1.64.0
 )
 

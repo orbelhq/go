@@ -1,0 +1,4 @@
+#!/bin/sh
+# Installed by `git config core.hooksPath .githooks`. CI runs the same `orbel check`: skipping this hook only moves
+# the failure to CI.
+exec go run ./cmd/orbel check

@@ -11,18 +11,17 @@ import (
 	"app/internal/users"
 )
 
-// API is the application with every version of its routes, and the seeds of orbel db:seed.
-func API() (*orbel.App, error) {
-	app, err := orbel.New()
-
+// API is the application of the configuration with every version of its routes, and the seeds of orbel db seed.
+func API(cfg orbel.Config) (*orbel.App, error) {
+	app, err := orbel.New(cfg)
 	if err != nil {
 		return nil, err
 	}
 
 	// Each client, by IP address, makes 60 requests a minute at most: 429 with Retry-After beyond.
-	app.Use(app.Throttle(60, time.Minute))
+	app.Use(app.Throttle("api", 60, time.Minute))
 	app.Version(1, V1)
-	app.Seeds(users.Seed)
+	app.AddSeeds(users.Seed)
 
 	return app, nil
 }

@@ -57,10 +57,6 @@
             "integration_id": 15368
           },
           {
-            "context": "Lint",
-            "integration_id": 15368
-          },
-          {
             "context": "Single commit",
             "integration_id": 15368
           }

@@ -1,0 +1,6 @@
+---
+description: Rules of this Orbel API
+alwaysApply: true
+---
+Read and follow @AGENTS.md: it is the single source of rules for this project. A task is finished only when
+`orbel check` passes.
