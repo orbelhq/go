@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+### Changed
+
+- Requires the core 1.0.0, the first stable version: a minor release of 1.x never breaks the code of a project,
+  and 1.x gets bug fixes until 2028-06-21 and security fixes until 2028-12-21. Nothing else changes from 0.12.
+- `1.x` is the default branch, `main` prepares 2.0.
+
 ## [0.12.0] - 2026-12-21
 
 ### Changed
@@ -181,7 +189,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/orbelhq/go/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/orbelhq/go/compare/v0.9.1...v0.10.0
