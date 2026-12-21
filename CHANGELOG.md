@@ -5,6 +5,20 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Requires the core 0.12.0. The domain `users` has two layers: `internal/users` (the model, its params, its seed
+  and `Service`, the façade every other package goes through) and `internal/users/usersapi` (the typed handlers,
+  `Response` and the HTTP tests). `routes.API` takes the configuration; `cmd/api` reads it from `.env` and stops
+  on an interrupt or a SIGTERM after the requests in flight.
+- `.golangci.yml` holds the limits of AGENTS.md, tests included, without exclusion: cyclomatic complexity 3,
+  8 statements and 20 lines per function; `depguard` keeps HTTP out of the application layer. `orbel check` adds
+  the nesting of blocks (1), the parameters of a constructor (2), vague names and linter directives.
+- AGENTS.md is the single source of rules, with a self-check before handing back; `CLAUDE.md`,
+  `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` point to it. The skills follow the new layout.
+- CI runs `orbel check`, the same command as on a laptop and in the `pre-commit` hook of `.githooks`
+  (`git config core.hooksPath .githooks`). The `Lint` job is part of it: the ruleset no longer requires it.
+
 ## [0.11.0] - 2026-12-20
 
 ### Security

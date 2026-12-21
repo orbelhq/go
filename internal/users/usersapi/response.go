@@ -1,4 +1,6 @@
-package users
+package usersapi
+
+import "app/internal/users"
 
 // Response is the JSON of a user: the public contract of the API.
 type Response struct {
@@ -9,7 +11,7 @@ type Response struct {
 
 // NewResponse is the response of a user. A conversion works while both types have the same fields: once the
 // response hides or adds one, fill it field by field.
-func NewResponse(user User) Response {
+func NewResponse(user users.User) Response {
 	return Response(user)
 }
 
