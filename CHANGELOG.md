@@ -7,6 +7,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `AGENTS.md` says how to log from a service.
 - `make check`, the single verification: `orbel check`, then govulncheck. `make hooks` installs the git hooks, and a
   pre-push hook runs `make check`.
 - golangci-lint refuses a skipped test (`forbidigo`).

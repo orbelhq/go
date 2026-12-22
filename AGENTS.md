@@ -122,6 +122,10 @@ Each domain is a module of two layers; other code reaches it through its façade
   into one-call wrappers. Names say the role. A doc comment on every exported name says what the code cannot.
 - Security: every value of a client is validated by the `validate` tags of its params before the handler runs;
   SQL goes through placeholders; a secret never reaches a log or a response.
+- Log with `app.Config().Logger`, a `*slog.Logger` that the constructor of the service receives, and the context of
+  the request: `s.log.InfoContext(ctx, "order created", slog.Int("id", order.ID))`. Lines go to the standard error
+  (`orbel logs -f api`). Every error of 500 or more is logged by itself: return it, wrapped with what failed. Never
+  log a password, a token or whole params.
 - Big O: paginate every list; never query inside a loop (`Table.FindMany` reads the rows of many ids at once).
 
 ## Skills
