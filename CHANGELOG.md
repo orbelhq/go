@@ -7,9 +7,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- `routes/v1.go` holds the routes of every domain, one function each, below the list `v1Routes`: `routes/users.go` is
-  gone.
-- Every test is in `tests/feature/`, a file per domain, and calls the API through the façade of the domain.
+- The HTTP tests of the domain `users` are beside its façade, `internal/users/users_test.go` in the package
+  `users_test`, and use the names of the façade, `users.CreateParams` and `users.Response`: where `orbel make resource`
+  writes the test of a new domain.
 
 ## [1.1.0] - 2026-12-22
 

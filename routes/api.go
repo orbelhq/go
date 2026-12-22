@@ -1,5 +1,5 @@
-// Package routes is the contract of the API: one file per version, v1.go, v2.go..., which holds the
-// routes of every domain, one function each.
+// Package routes is the contract of the API: one file per version, v1.go, v2.go..., and the routes of each domain
+// in its own file, users.go.
 package routes
 
 import (

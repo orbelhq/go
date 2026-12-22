@@ -96,23 +96,20 @@ writes this layout.
 
 | Layer | Package | Holds |
 | --- | --- | --- |
-| Contract | `routes/` | `api.go` (middlewares, versions, seeds), `v1.go` (one line per domain in `v1Routes`, then one function per domain, one line per route) |
-| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`) |
+| Contract | `routes/` | `api.go` (middlewares, versions, seeds), `v1.go` (one line per domain in `v1Routes`), `users.go` (one line per route) |
+| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`); the HTTP tests, `users_test.go` |
 | Interface | `internal/users/interfaces` | `Handler` (typed handlers), `Response` (the public JSON), `Example` |
 | Application | `internal/users/application` | `CreateParams`/`UpdateParams`/`ListParams`, `Service` (the use cases), `Seed` |
 | Domain | `internal/users/domain` | `User`, the model; it uses no other layer |
 | Infrastructure | `internal/users/infrastructure` | `NewTable`, the table of users |
-| Tests | `tests/feature` | `users_test.go`: every test is there, a file per domain, and calls the API as a client does |
 
 - The interface layer calls the application layer, never the reverse; the application, domain and infrastructure
   layers know nothing of HTTP (`depguard` refuses it).
 - Another domain uses users through `*users.Service`, received in its constructor: `orders.NewService(storage,
   customers)`. It never imports a layer of users, nor reads their table.
-- Dependencies are explicit: `users.NewHandler(app.Storage())` in `routes/v1.go`.
+- Dependencies are explicit: `users.NewHandler(app.Storage())` in `routes/users.go`.
 - Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`, before the
   first request: `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
-- A file has 300 lines at most, near 11 domains for `routes/v1.go`: move the function of a domain to another file of
-  `routes/` then, its line in `v1Routes` stays.
 - A new version is a new file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
 
 ## Code
