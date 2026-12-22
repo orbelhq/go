@@ -96,12 +96,13 @@ writes this layout.
 
 | Layer | Package | Holds |
 | --- | --- | --- |
-| Contract | `routes/` | `api.go` (middlewares, versions, seeds), `v1.go` (one line per domain in `v1Routes`), `users.go` (one line per route) |
-| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`) |
-| Interface | `internal/users/interfaces` | `Handler` (typed handlers), `Response` (the public JSON), `Example` |
-| Application | `internal/users/application` | `CreateParams`/`UpdateParams`/`ListParams`, `Service` (the use cases), `Seed` |
+| Contract | `routes/` | `api.go`, the only file of routes: middlewares, seeds, and a list for each version, `v1`, one line per domain |
+| Façade | `internal/users` | `users.go`: `Routes`, `NewService`, and the names other code uses (`User`, `CreateParams`, `Response`) |
+| Interface | `internal/users/interfaces` | `Routes` (the endpoints), `Handler` (typed handlers), `Response` (the public JSON), `Example` |
+| Application | `internal/users/application` | `CreateParams`/`UpdateParams`/`ListParams`, `Service` (the use cases) |
 | Domain | `internal/users/domain` | `User`, the model; it uses no other layer |
 | Infrastructure | `internal/users/infrastructure` | `NewTable`, the table of users |
+| Seeds | `database/seeds/` | `users.go`: `Users`, the rows of development of a domain, made with its façade |
 | Tests | `tests/feature/` | `api_test.go`, the API as a whole; `users/`, those of a domain, which call the API as a client does |
 
 - The interface layer calls the application layer, never the reverse; the application, domain and infrastructure
@@ -110,10 +111,11 @@ writes this layout.
   customers)`. It never imports a layer of users, nor reads their table.
 - The tests of a domain have a package of their own, `tests/feature/<domain>`: `dupl` compares the files of one
   package, and two domains with the same fields have like tests.
-- Dependencies are explicit: `users.NewHandler(app.Storage())` in `routes/users.go`.
+- Dependencies are explicit: `interfaces.NewHandler(NewService(app.Storage()))` in the façade.
 - Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`, before the
   first request: `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
-- A new version is a new file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
+- A new version is a new list in `routes/api.go`, `v2`, declared with `app.Version(2, v2...)`: `orbel version new`
+  writes it.
 
 ## Code
 

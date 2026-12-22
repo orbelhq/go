@@ -38,8 +38,8 @@ query inside a loop over rows: `FindMany(ctx, ids)` reads the rows of many ids a
 
 ## Seeds
 
-A domain has `func Seed(ctx context.Context, seed *store.Seeder) error` in `internal/<domain>/application/seed.go`,
-given by its façade and added in `routes/api.go` with `app.AddSeeds(products.Seed)`. It returns `seed.Table(ctx,
-"products", 20, fakeProduct)`, where `func fakeProduct(fake *store.Fake, n int) any` returns the `CreateParams` of row
-n, made with `fake.Name()`, `fake.Email()`, `fake.Sentence(6)`, `fake.Number(1, 100)`, `fake.Bool()`, `fake.Date()` or
+The rows of a domain are in `database/seeds/products.go`, `func Products(ctx context.Context, seed *store.Seeder)
+error`, added in `routes/api.go` with `app.AddSeeds(seeds.Users, seeds.Products)`. It returns `seed.Table(ctx,
+"products", 20, fakeProduct)`, where `func fakeProduct(fake *store.Fake, n int) any` returns the `products.CreateParams` of
+row n, made with `fake.Name()`, `fake.Email()`, `fake.Sentence(6)`, `fake.Number(1, 100)`, `fake.Bool()`, `fake.Date()` or
 `store.Pick(fake, values)`. `orbel db seed` runs them.
