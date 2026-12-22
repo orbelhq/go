@@ -5,40 +5,39 @@ description: Test an Orbel Go API with HTTP tests. Use when adding or changing a
 
 # Test
 
-One HTTP test per endpoint, next to the code, in `internal/<domain>/<domain>_test.go`, written as plain Go tests:
-send a request, then compare `Status`, `Header` and the decoded body with `if` and `t.Errorf`.
+HTTP tests of each endpoint live next to its handlers, in `internal/<domain>/interfaces/`, in the package
+`interfaces_test`. They hold to the limits of AGENTS.md too: one `if` per test at most, no block inside a loop.
+Gather what a test checks in one comparison:
 
 ```go
 func TestAProductIsCreated(t *testing.T) {
 	api := orbeltest.New(t, routes.API)
+	res := api.Post("/v1/products", application.CreateParams{Name: "Lamp", Price: 35.5})
 
-	res := api.Post("/v1/products", products.CreateParams{Name: "Lamp", Price: 35.5})
-
-	if res.Status != http.StatusCreated || res.Header.Get("Location") != "/v1/products/1" {
-		t.Fatalf("POST /v1/products = %d, Location %q; body: %s", res.Status, res.Header.Get("Location"), res.Body)
+	var created struct {
+		Body interfaces.Response `json:"data"`
 	}
-
-	var created struct{ Data products.Response }
 
 	res.Decode(&created)
+	want(t, "POST /v1/products", []any{res.Status, res.Header.Get("Location"), created.Body.Name},
+		[]any{http.StatusCreated, "/v1/products/1", "Lamp"})
+}
 
-	if created.Data.Name != "Lamp" {
-		t.Errorf("name = %q, want Lamp", created.Data.Name)
-	}
+// want fails the test when what the action gave is not what it should.
+func want(t *testing.T, action string, got, expected []any) {
+	t.Helper()
 
-	var invalid struct{ Errors map[string][]string }
-
-	api.Post("/v1/products", products.CreateParams{}).Decode(&invalid)
-
-	if want := []string{"The name field is required."}; !reflect.DeepEqual(invalid.Errors["name"], want) {
-		t.Errorf("errors.name = %v, want %v", invalid.Errors["name"], want)
+	if !reflect.DeepEqual(got, expected) {
+		t.Errorf("%s = %v, want %v", action, got, expected)
 	}
 }
 ```
 
 - Each test gets its own empty storage and cache.
 - A body is any value marshalled to JSON: the params of the domain, or a map to send a wrong type.
-- A list decodes into `struct{ Data []products.Response; Meta data.Meta }`.
+- A list decodes into `struct{ Body []interfaces.Response `json:"data"`; Meta store.Meta }`; the errors of a
+  `422` into `struct{ Errors map[string][]string }`.
 - Headers come in pairs: `api.Get("/v1/me", "Authorization", "Bearer "+token)`.
 - Upload: `api.PostForm("/v1/avatars", orbeltest.Form{"name": "Ada", "avatar": orbeltest.File("ada.png", png)})`.
-- `orbel check` runs gofmt, go vet, golangci-lint and the tests: the work is done when it passes.
+- A setup shared by tests goes in a helper that starts with `t.Helper()` and returns the client: `withOneProduct(t)`.
+- A test is never skipped, weakened or mocked to pass: fix the code. `orbel check` runs the tests with `-race`.

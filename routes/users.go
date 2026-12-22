@@ -6,30 +6,26 @@ import (
 	"app/internal/users"
 )
 
-// userRoutes declares the routes of users in a version: userRoutes(r, app) in V1. One line per route: method, path,
-// handler, then its summary, input and example response.
+// userRoutes declares the routes of the users. One line per route: method, path and handler, then its summary and
+// example response; the handler gives the input and the output.
+//
+// They are an example, open to anyone: before you put the API online, protect those that change something with
+// RequireSession(), or remove them.
 func userRoutes(r *orbel.Router, app *orbel.App) {
-	user := users.NewHandler(app.Storage)
+	user := users.NewHandler(app.Storage())
 
-	r.Get("/users", user.List).
+	orbel.Get(r, "/users", user.List).
 		Summary("List the users").
-		Input(users.ListParams{}).
 		Returns([]users.Response{users.Example})
-
-	r.Get("/users/{id}", user.Get).
+	orbel.Get(r, "/users/{id}", user.Get).
 		Summary("Show a user").
 		Returns(users.Example)
-
-	r.Post("/users", user.Create).
+	orbel.Post(r, "/users", user.Create).
 		Summary("Create a user").
-		Input(users.CreateParams{}).
 		Returns(users.Example)
-
-	r.Patch("/users/{id}", user.Update).
+	orbel.Patch(r, "/users/{id}", user.Update).
 		Summary("Change a user").
-		Input(users.UpdateParams{}).
 		Returns(users.Example)
-
-	r.Delete("/users/{id}", user.Delete).
+	orbel.Delete(r, "/users/{id}", user.Delete).
 		Summary("Delete a user")
 }

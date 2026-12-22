@@ -5,7 +5,8 @@ description: Validate the input of an Orbel Go endpoint with validate tags. Use 
 
 # Validate input
 
-The input is a struct of the domain, in `params.go`, declared on the route with `.Input(CreateParams{})`:
+The input is a struct of the application layer, in `internal/<domain>/application/params.go`, and the second argument of
+the handler:
 
 ```go
 type CreateParams struct {
@@ -14,9 +15,8 @@ type CreateParams struct {
 }
 ```
 
-The handler reads it typed: `params := orbel.Input[CreateParams](r)`. Only the fields of the struct reach it. A
-failure answers `422` with every failing field, before the handler runs:
-`{"errors": {"email": ["The email field must be a valid email address."]}}`.
+Only the fields of the struct reach the handler. A failure answers `422` with every failing field, before the
+handler runs: `{"errors": {"email": ["The email field must be a valid email address."]}}`.
 
 The type comes from the Go type of the field: `string`, `int`, `float64`, `bool`, a slice, or
 `*multipart.FileHeader` for a file. The `validate` tag adds:
@@ -24,17 +24,22 @@ The type comes from the Go type of the field: `string`, `int`, `float64`, `bool`
 | Tag | Meaning |
 | --- | --- |
 | `required`, `nullable` | must be sent and not empty; may be `null` |
-| `email`, `url`, `date`, `uuid` | format of a string (`date` is `2026-12-31`) |
+| `email`, `url`, `date`, `datetime`, `uuid` | format of a string (`date` is `2026-12-31`) |
 | `min=3`, `max=80` | length of a string, value of a number, count of a slice, size of a file in KB |
 | `oneof=id -id name` | one of the values, separated by spaces; a `Sort` field of a list allows its sorts |
-| `unique=users` | no other row of the table holds the value |
+| `unique=users` | no other row of the table holds the value; keep a `UNIQUE` constraint in the migration too |
+| `exists=venues` | a row of the table has this id |
 | `image` | a JPEG, PNG, GIF or WebP image, read from its content |
 
-A query string is typed by its field: `?rank=2` on a `Rank int` gives `2`. On a `PATCH`, the fields are pointers
-with `omitempty` and leave out `required`: only the fields sent change.
+A query string is typed by its field: `?rank=2` on a `Rank int` gives `2`; an `int` refuses `36.0`. On a `PATCH`,
+the fields are pointers with `omitempty` and leave out `required`: only the fields sent change. A field that a
+client may clear is a `nullable.Value[string]` tagged `json:"seat,omitzero"`: `{"seat": null}` sets it to `null`,
+`{}` keeps it.
 
 ## Uploads
 
-A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`. Store the file with
-`path, err := app.Upload(params.Avatar, "avatars")`: it keeps a random name in `storage/uploads/avatars` and
-returns `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model.
+A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`; any other route answers
+415 to it. The handler stores the file with `app.Upload(params.Avatar, "avatars")`, the method `app.Upload` given
+to its constructor: it keeps a random name in `storage/uploads/avatars` and returns
+`uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model. The file keeps its extension only when its content
+or a safe name tells its type.

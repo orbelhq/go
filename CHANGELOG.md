@@ -5,6 +5,91 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
+### Added
+
+- `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
+  the project.
+- `AGENTS.md` says how to log from a service.
+- `make check`, the single verification: `orbel check`, then govulncheck. `make hooks` installs the git hooks, and a
+  pre-push hook runs `make check`.
+- golangci-lint refuses a skipped test (`forbidigo`).
+
+### Changed
+
+- Requires the core 1.1.0. The domain `users` has the layout that `orbel make resource` writes: the façade
+  `internal/users/users.go` and four layers, `interfaces` (handlers, `Response`, HTTP tests), `application`
+  (`Service`, params, seed), `domain` (`User`) and `infrastructure` (its table).
+- `routes/v1.go` lists the routes of each domain in `v1Routes`, which `V1` runs: `make resource` adds one line there,
+  and a version of 50 domains stays within the limits of `orbel check`.
+- `.golangci.yml` is the copy of the rules of `orbel check` 1.1, which keep HTTP out of the inner layers.
+- `.env.example` says that `APP_DEBUG=true` counts only with `APP_ENV` local, development or testing, and explains
+  `APP_HOSTS`, which answers `421` to another host.
+- Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
+- The skill `orbel-sessions` keeps an id and a name in the session, no longer the whole account.
+- `routes/users.go` says that the example routes are open to anyone, and `.env.example` gives the name of the session
+  cookie, `__Host-orbel_session`.
+
+## [1.0.0] - 2026-12-21
+
+### Changed
+
+- Requires the core 1.0.0, the first stable version: a minor release of 1.x never breaks the code of a project,
+  and 1.x gets bug fixes until 2028-06-21 and security fixes until 2028-12-21. Nothing else changes from 0.12.
+- `1.x` is the default branch, `main` prepares 2.0.
+
+## [0.12.0] - 2026-12-21
+
+### Changed
+
+- Requires the core 0.12.0. The domain `users` has two layers: `internal/users` (the model, its params, its seed
+  and `Service`, the façade every other package goes through) and `internal/users/usersapi` (the typed handlers,
+  `Response` and the HTTP tests). `routes.API` takes the configuration; `cmd/api` reads it from `.env` and stops
+  on an interrupt or a SIGTERM after the requests in flight.
+- `.golangci.yml` holds the limits of AGENTS.md, tests included, without exclusion: cyclomatic complexity 3,
+  8 statements and 20 lines per function; `depguard` keeps HTTP out of the application layer. `orbel check` adds
+  the nesting of blocks (1), the parameters of a constructor (2), vague names and linter directives.
+- AGENTS.md is the single source of rules, with a self-check before handing back; `CLAUDE.md`,
+  `.github/copilot-instructions.md` and `.cursor/rules/project.mdc` point to it. The skills follow the new layout.
+- CI runs `orbel check`, the same command as on a laptop and in the `pre-commit` hook of `.githooks`
+  (`git config core.hooksPath .githooks`). The `Lint` job is part of it: the ruleset no longer requires it.
+
+## [0.11.0] - 2026-12-20
+
+### Security
+
+- Requires the core 0.11.0, with its security headers, and Go 1.26.12, the first 1.26 release without a known
+  vulnerability of the standard library. The Dockerfile pins its images by digest, from `golang:1.26.12`.
+- Requires the core 0.11.1: an MCP tool call goes through the middlewares, `POST /mcp` takes JSON from its own
+  origin only, a route without a file answers 415 to a form, `If-Match` reads the `GET` route with its session,
+  `make:api` writes no code taken from the OpenAPI document, and an upload keeps its extension only from an
+  allowlist. `AGENTS.md`, the skill `orbel-validation` and `.env.example` describe what changes for the API.
+- The API limits each client to 60 requests a minute (`app.Throttle`), and the email of a user to 254 characters.
+- `.env.example` and `compose.yaml` warn that `APP_DEBUG=true` is for development only; `.env.example` shows
+  `sslmode=verify-full` for a remote PostgreSQL.
+
+## [0.10.0] - 2026-12-20
+
+### Added
+
+- Requires the core 0.10.0: a `GET` answers an `ETag` and `304` to a matching `If-None-Match`; `If-Match` on
+  `PATCH`, `PUT` or `DELETE` answers `412` when the resource changed. `AGENTS.md` and the skills describe it.
+- `TRUSTED_PROXIES` in `.env.example`: behind a load balancer, the rate limit counts each client by its own
+  address.
+
+### Security
+
+- The skill `orbel-sessions` checks credentials against a stored hash (`bcrypt`) and answers the same `401` to a
+  wrong email and a wrong password.
+
+## [0.9.1] - 2026-12-20
+
+### Fixed
+
+- Requires the core 0.9.1: a value that does not fit its field, such as `Inf` for a number or `["a", 1]` for a
+  list of strings, answers `422`, not `500`.
+
 ## [0.9.0] - 2026-12-20
 
 ### Changed
@@ -130,7 +215,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
+[0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/orbelhq/go/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/orbelhq/go/compare/v0.9.1...v0.10.0
+[0.9.1]: https://github.com/orbelhq/go/compare/v0.9.0...v0.9.1
 [0.9.0]: https://github.com/orbelhq/go/compare/v0.8.3...v0.9.0
 [0.8.3]: https://github.com/orbelhq/go/compare/v0.8.2...v0.8.3
 [0.8.2]: https://github.com/orbelhq/go/compare/v0.8.1...v0.8.2
