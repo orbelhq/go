@@ -1,4 +1,4 @@
-package usersapi_test
+package interfaces_test
 
 import (
 	"net/http"

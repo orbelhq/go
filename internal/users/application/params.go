@@ -1,4 +1,4 @@
-package users
+package application
 
 // ListParams is the query of GET /v1/users: ?name=Ada&sort=-id.
 type ListParams struct {
