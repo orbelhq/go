@@ -29,7 +29,7 @@ func inDatabase(t *testing.T) *orbeltest.Client {
 	t.Setenv("DATABASE_URL", url)
 	t.Setenv("STORAGE_DRIVER", "database")
 
-	if _, err := database.MigrateURL(t.Context(), url, "../../database/migrations"); err != nil {
+	if _, err := database.MigrateURL(t.Context(), url, "../../../database/migrations"); err != nil {
 		t.Fatal(err)
 	}
 

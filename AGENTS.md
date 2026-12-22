@@ -97,16 +97,19 @@ writes this layout.
 | Layer | Package | Holds |
 | --- | --- | --- |
 | Contract | `routes/` | `api.go` (middlewares, versions, seeds), `v1.go` (one line per domain in `v1Routes`), `users.go` (one line per route) |
-| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`); the HTTP tests, `users_test.go` |
+| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`) |
 | Interface | `internal/users/interfaces` | `Handler` (typed handlers), `Response` (the public JSON), `Example` |
 | Application | `internal/users/application` | `CreateParams`/`UpdateParams`/`ListParams`, `Service` (the use cases), `Seed` |
 | Domain | `internal/users/domain` | `User`, the model; it uses no other layer |
 | Infrastructure | `internal/users/infrastructure` | `NewTable`, the table of users |
+| Tests | `tests/feature/` | `api_test.go`, the API as a whole; `users/`, those of a domain, which call the API as a client does |
 
 - The interface layer calls the application layer, never the reverse; the application, domain and infrastructure
   layers know nothing of HTTP (`depguard` refuses it).
 - Another domain uses users through `*users.Service`, received in its constructor: `orders.NewService(storage,
   customers)`. It never imports a layer of users, nor reads their table.
+- The tests of a domain have a package of their own, `tests/feature/<domain>`: `dupl` compares the files of one
+  package, and two domains with the same fields have like tests.
 - Dependencies are explicit: `users.NewHandler(app.Storage())` in `routes/users.go`.
 - Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`, before the
   first request: `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
@@ -137,7 +140,7 @@ writes this layout.
 
 Read the skill of the task, in `.ai/skills/` (copied to `.claude/skills/` and `.agents/skills/` by
 `orbel ai install`): `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-data`, `orbel-testing`,
-`orbel-sessions`, `orbel-mcp`, `orbel-versioning`.
+`orbel-response`, `orbel-middleware`, `orbel-sessions`, `orbel-mcp`, `orbel-versioning`.
 
 ## Security
 

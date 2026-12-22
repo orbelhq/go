@@ -5,9 +5,9 @@ description: Test an Orbel Go API with HTTP tests. Use when adding or changing a
 
 # Test
 
-HTTP tests of each endpoint live beside the façade of its domain, in `internal/<domain>/<domain>_test.go`, in the
+HTTP tests of each endpoint live in `tests/feature/<domain>/<domain>_test.go`, in the
 package `<domain>_test`, and use the names of the façade. The tests of the API as a whole, such as `/health` or the
-`Accept-Version` header, are in `routes/api_test.go`. They hold to the limits of AGENTS.md too: one `if` per test
+`Accept-Version` header, are in `tests/feature/api_test.go`. They hold to the limits of AGENTS.md too: one `if` per test
 at most, no block inside a loop. Gather what a test checks in one comparison:
 
 ```go
@@ -41,5 +41,5 @@ func want(t *testing.T, action string, got, expected []any) {
 - Headers come in pairs: `api.Get("/v1/me", "Authorization", "Bearer "+token)`.
 - Upload: `api.PostForm("/v1/avatars", orbeltest.Form{"name": "Ada", "avatar": orbeltest.File("ada.png", png)})`.
 - A setup shared by tests goes in a helper that starts with `t.Helper()` and returns the client: `withOneProduct(t)`.
-  The helpers of a domain are in `internal/<domain>/helpers_test.go`; a test package has its own `want`.
+  The helpers of a domain are in `tests/feature/<domain>/support_test.go`; a test package has its own `want`.
 - A test is never skipped, weakened or mocked to pass: fix the code. `orbel check` runs the tests with `-race`.

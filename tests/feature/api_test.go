@@ -1,4 +1,4 @@
-package routes_test
+package feature_test
 
 import (
 	"net/http"

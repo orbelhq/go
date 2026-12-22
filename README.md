@@ -49,7 +49,7 @@ the same arguments.
 | `routes/users.go` | The routes of an example domain, one line per endpoint |
 | `routes/api.go` | The versions of the API and its middlewares |
 | `internal/users/` | An example domain: its façade `users.go`, and four layers: `interfaces/` (handler, response), `application/` (use cases), `domain/` (model), `infrastructure/` (table) |
-| `internal/users/users_test.go`, `routes/api_test.go` | HTTP tests, run without a server |
+| `tests/feature/` | HTTP tests, run without a server: `api_test.go`, and a folder per domain |
 | `database/migrations/` | The SQL migrations of `orbel migrate` |
 | `cmd/api/`, `cmd/orbel/` | The API, and the command line of the project |
 | `storage/` | The JSON files used to store data, and the cache |
