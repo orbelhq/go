@@ -9,7 +9,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - The HTTP tests of the domain `users` are beside its façade, `internal/users/users_test.go` in the package
   `users_test`, and use the names of the façade, `users.CreateParams` and `users.Response`: where `orbel make resource`
-  writes the test of a new domain.
+  writes the test of a new domain. The tests of the API as a whole are back in `routes/api_test.go`, and the routes of
+  `users` in `routes/users.go`, listed by `v1Routes`.
+- Requires the core at the commit that writes the routes of a new domain in `routes/<package>.go` and its test beside
+  its façade.
 
 ## [1.1.0] - 2026-12-22
 
