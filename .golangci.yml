@@ -8,6 +8,7 @@ linters:
     - depguard
     - dupl
     - errorlint
+    - forbidigo
     - funlen
     - gocognit
     - gocritic
@@ -41,6 +42,12 @@ linters:
               desc: requests and responses belong to the interface layer, internal/<domain>/<domain>api
     dupl:
       threshold: 150
+    # Every test runs: a skipped test hides a failure.
+    forbidigo:
+      analyze-types: true
+      forbid:
+        - pattern: ^testing\..*\.Skip(f|Now)?$
+          msg: every test runs, fix its cause instead
     funlen:
       lines: 20
       statements: 8

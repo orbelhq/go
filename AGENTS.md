@@ -3,21 +3,24 @@
 The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
 `.cursor/rules/project.mdc` only point here.
 
-This is an API built with Orbel for Go (`github.com/orbelhq/go-framework`). It only serves JSON.
+This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework`, that only
+serves JSON. The framework itself never lives here.
 
 ## Verify
 
-A task is finished only when `orbel check` passes. It runs, in order: `gofmt -l .`, `go vet ./...`,
-`golangci-lint run`, the strict rules below that no linter has, and `go test -race ./...`. CI runs the same
-command; `git config core.hooksPath .githooks` makes git run it before each commit and push. golangci-lint v2.16
-must be installed: https://golangci-lint.run/docs/welcome/install/. A step you could not run is reported as not
+A task is finished only when `make check` passes. It runs `orbel check`, which runs in order `gofmt -l .`,
+`go vet ./...`, `golangci-lint run`, the strict rules below that no linter has and `go test -race ./...`, then
+govulncheck. CI runs the same targets. `make hooks` makes git run `orbel check` before each commit and `make check`
+before each push. golangci-lint v2.16 must be installed: https://golangci-lint.run/docs/welcome/install/. A step you could not run is reported as not
 run, with its cause, never as passed.
 
 ## Commands
 
 | Task | Command |
 | --- | --- |
-| Verify the work | `orbel check` (`--json` for machines) |
+| Verify everything, before declaring a task done | `make check` |
+| Verify all but the vulnerabilities | `orbel check` (`--json` for machines) |
+| Install the git hooks | `make hooks` |
 | Serve the API on http://localhost:8000 | `orbel serve` |
 | List the routes | `orbel routes` |
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
@@ -50,6 +53,7 @@ with the same arguments.
 | Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name or a word of one | 0 | strict step |
 | Linter directives (`//nolint`, `//lint:ignore`, `revive:disable`, the nosec marker of gosec) | 0 | strict step |
 | Exclusions or `disable` keys in `.golangci.yml`, or a limit other than those of this table | 0 | strict step |
+| Skipped tests (`t.Skip`, `t.Skipf`, `t.SkipNow`) | 0 | golangci-lint `forbidigo` |
 | HTTP (`net/http`, the package `orbel`) in the application layer `internal/<domain>` | 0 | golangci-lint `depguard` |
 | Parameters of any function, plus a leading `context.Context` | 4 | golangci-lint `revive` |
 | Lines of a file / characters of a line | 300 / 120 | golangci-lint `revive`, `lll` |
@@ -60,18 +64,30 @@ The limits hold for tests too. An `else if` continues its `if` and does not nest
 ## Never
 
 Blocking, refused by `orbel check`: a linter directive, an exclusion or a loosened limit in `.golangci.yml`, code
-over a limit. Fix the cause; a rule is never quieted, whatever the justification.
+over a limit, a skipped test. Fix the cause; a rule is never quieted, whatever the justification.
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
 
 - Claim a file, symbol, API, CVE, metric or command you did not observe in the repository or a real tool output.
-- Weaken, skip, delete or mock away a test so that it passes, or remove a security or quality requirement.
+- Weaken, delete or mock away a test so that it passes, or remove a security or quality requirement.
 - Write code whose only purpose is to quiet a linter.
 - Keep dead code, an unreachable branch, an unused export or commented-out code.
 - Add a speculative abstraction, a factory, an empty layer, an interface with one implementation, or a feature that
   the task did not ask for.
 - Import a domain from another domain other than through its `Service`, or an interface layer (`usersapi`) from
   anywhere but `routes/`.
+
+## Parity
+
+For the repository `orbelhq/go` only: a project made from it deletes this section and
+`.github/workflows/parity.yml`. The skeletons of all languages share one approach: the same split of a domain, the same
+folders, the same names for the same concepts. [The table of the skeletons](https://github.com/orbelhq/.github/blob/main/parity/skeletons.md)
+says where each one keeps each concept.
+
+- A version differs only where an idiom or the official tools of its language require it; the table names that reason
+  (`idiom:`). Any other difference is a drift to fix (`gap:`), never a choice.
+- A new folder or file enters the table first. Blocking, in CI (`Parity`): a file that no concept holds, or a file of
+  the table that is missing. In review: names and behaviour, which no tool compares.
 
 ## Where code goes
 
@@ -117,6 +133,8 @@ Read the skill of the task, in `.ai/skills/` (copied to `.claude/skills/` and `.
 ## Before you hand back
 
 1. Reread your diff: over-engineering, dead code, useless comments, vague names, a layer crossed.
-2. Run `orbel check` and read its whole output.
-3. Fix each failure at its cause, without disabling a rule or changing a test to pass.
-4. Report facts: what you verified, what failed, and what you could not run, with the reason.
+2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
+   skeletons and their table, or a named idiom explains the difference.
+3. Run `make check` and read its whole output.
+4. Fix each failure at its cause, without disabling a rule or changing a test to pass.
+5. Report facts: what you verified, what failed, and what you could not run, with the reason.
