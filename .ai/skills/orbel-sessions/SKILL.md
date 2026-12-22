@@ -37,8 +37,4 @@ app.Sessions())`, which gives it to `interfaces.NewHandler` with the service.
 - For a browser, `SESSION_COOKIE=true`: answer with `.WithCookie(h.sessions.Cookie(session))` on the
   `*orbel.Response` and return `session.CSRFToken()`; the browser sends it in `X-CSRF-Token` on every `POST`, `PUT`,
   `PATCH` and `DELETE`. Remove it on logout with `.WithCookie(h.sessions.ExpiredCookie())`.
-- Rate limit: `app.Use(app.Throttle("api", 60, time.Minute))` in `routes/api.go` answers `429`; a stricter one on
-  a route: `.Use(app.Throttle("login", 5, time.Minute))`. Behind a load balancer, `TRUSTED_PROXIES=10.0.0.0/8` in
-  `.env` counts each client by its address from `X-Forwarded-For`.
-- Browsers of other origins: `app.Use(orbel.CORS("https://app.example.com"))`; `orbel.CORS("*")` opens the API to
-  every site.
+- Rate limit of the sign-in, and browsers of other origins: skill `orbel-middleware`.
