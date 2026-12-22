@@ -1,8 +1,7 @@
-package routes_test
+package feature_test
 
 import (
 	"net/http"
-	"reflect"
 	"testing"
 
 	"github.com/orbelhq/go-framework/orbeltest"
@@ -44,13 +43,4 @@ func TestEachClientIsLimitedTo60RequestsAMinute(t *testing.T) {
 
 	want(t, "RateLimit-Limit, RateLimit-Remaining",
 		[]any{res.Header.Get("RateLimit-Limit"), res.Header.Get("RateLimit-Remaining")}, []any{"60", "59"})
-}
-
-// want fails the test when what the action gave is not what it should.
-func want(t *testing.T, action string, got, expected []any) {
-	t.Helper()
-
-	if !reflect.DeepEqual(got, expected) {
-		t.Errorf("%s = %v, want %v", action, got, expected)
-	}
 }

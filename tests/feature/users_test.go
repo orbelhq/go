@@ -1,12 +1,11 @@
-package interfaces_test
+package feature_test
 
 import (
 	"net/http"
 	"strings"
 	"testing"
 
-	"app/internal/users/application"
-	"app/internal/users/interfaces"
+	"app/internal/users"
 )
 
 func TestAUserIsCreatedWithItsLocation(t *testing.T) {
@@ -23,10 +22,10 @@ func TestAUserIsListedThenChanged(t *testing.T) {
 
 	var changed shown
 
-	api.Patch("/v1/users/1", application.UpdateParams{Name: &name}).Decode(&changed)
+	api.Patch("/v1/users/1", users.UpdateParams{Name: &name}).Decode(&changed)
 	want(t, "GET /v1/users, then PATCH /v1/users/1", []any{list.Body, changed.Body}, []any{
-		[]interfaces.Response{{ID: 1, Email: ada.Email, Name: "Ada"}},
-		interfaces.Response{ID: 1, Email: ada.Email, Name: name},
+		[]users.Response{{ID: 1, Email: ada.Email, Name: "Ada"}},
+		users.Response{ID: 1, Email: ada.Email, Name: name},
 	})
 }
 
@@ -42,7 +41,7 @@ func TestADeletedUserIsGone(t *testing.T) {
 func TestAChangeToAnotherVersionThanTheClientReadIsRefused(t *testing.T) {
 	api, _ := withAda(t)
 	name := "Ada L."
-	stale := api.Patch("/v1/users/1", application.UpdateParams{Name: &name}, "If-Match", `"stale"`).Status
+	stale := api.Patch("/v1/users/1", users.UpdateParams{Name: &name}, "If-Match", `"stale"`).Status
 	kept := listOf(api, "/v1/users")
 
 	want(t, "PATCH with a stale If-Match, then GET", []any{stale, namesOf(kept)},
@@ -51,7 +50,7 @@ func TestAChangeToAnotherVersionThanTheClientReadIsRefused(t *testing.T) {
 
 func TestTheListFiltersAndSorts(t *testing.T) {
 	api, _ := withAda(t)
-	api.Post("/v1/users", application.CreateParams{Email: "alan@example.com", Name: "Alan"})
+	api.Post("/v1/users", users.CreateParams{Email: "alan@example.com", Name: "Alan"})
 	sorted := listOf(api, "/v1/users?sort=-id")
 	filtered := listOf(api, "/v1/users?name=Ada")
 	unknown := api.Get("/v1/users?sort=email").Status
@@ -63,8 +62,8 @@ func TestTheListFiltersAndSorts(t *testing.T) {
 
 func TestAnEmailIsUsedOnlyOnce(t *testing.T) {
 	api, _ := withAda(t)
-	taken := errorsOf(api.Post("/v1/users", application.CreateParams{Email: ada.Email, Name: "Other"}))
-	own := api.Patch("/v1/users/1", application.UpdateParams{Email: &ada.Email}).Status
+	taken := errorsOf(api.Post("/v1/users", users.CreateParams{Email: ada.Email, Name: "Other"}))
+	own := api.Patch("/v1/users/1", users.UpdateParams{Email: &ada.Email}).Status
 
 	want(t, "errors.email of a taken email, PATCH with its own email", []any{taken["email"], own},
 		[]any{[]string{"The email field is already taken."}, http.StatusOK})
@@ -72,7 +71,7 @@ func TestAnEmailIsUsedOnlyOnce(t *testing.T) {
 
 func TestAnInvalidUserIsRejectedWith422(t *testing.T) {
 	api, _ := withAda(t)
-	res := api.Post("/v1/users", application.CreateParams{Email: "not-an-email"})
+	res := api.Post("/v1/users", users.CreateParams{Email: "not-an-email"})
 
 	want(t, "POST of an invalid user", []any{res.Status, res.Header.Get("Content-Type"), errorsOf(res)}, []any{
 		http.StatusUnprocessableEntity, "application/problem+json", map[string][]string{
@@ -84,7 +83,7 @@ func TestAnInvalidUserIsRejectedWith422(t *testing.T) {
 
 func TestALongEmailIsRejected(t *testing.T) {
 	api, _ := withAda(t)
-	long := application.CreateParams{Email: strings.Repeat("a", 250) + "@example.com", Name: "Ada"}
+	long := users.CreateParams{Email: strings.Repeat("a", 250) + "@example.com", Name: "Ada"}
 
 	want(t, "errors.email of a long email", []any{errorsOf(api.Post("/v1/users", long))["email"]},
 		[]any{[]string{"The email field must be at most 254 characters."}})
