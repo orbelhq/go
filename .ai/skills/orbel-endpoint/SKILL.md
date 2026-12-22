@@ -11,9 +11,9 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
    Publish(ctx context.Context, id int, params PublishParams) (domain.Product, error)`.
 3. One typed handler in `internal/<domain>/interfaces/handler.go`:
    `func (h *Handler) Publish(r *orbel.Request, params application.PublishParams) (Response, error)`.
-4. One route in the function of the domain, in `routes/v1.go`:
-   `orbel.Post(r, "/products/{id}/publish", product.Publish).Summary("Publish a product").Returns(products.Example)`. The handler gives the input and the output to the OpenAPI document.
-5. A test in `tests/feature/<domain>_test.go`, then `orbel check`.
+4. One route in `routes/<domain>.go`: `orbel.Post(r, "/products/{id}/publish", product.Publish).Summary("Publish
+   a product").Returns(products.Example)`. The handler gives the input and the output to the OpenAPI document.
+5. A test in `internal/<domain>/<domain>_test.go`, then `orbel check`.
 
 | Read | With |
 | --- | --- |

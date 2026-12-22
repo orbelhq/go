@@ -1,4 +1,4 @@
-package feature_test
+package users_test
 
 import (
 	"net/http"
