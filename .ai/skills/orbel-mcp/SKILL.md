@@ -12,6 +12,7 @@ and `check`. Prefer them to reading files: `routes` lists every route with its i
 
 ## In the API
 
-`.MCP()` on a route makes it a tool of `POST /mcp` for AI agents: `r.Get("/products", product.List).MCP()` gives
-the tool `get_v1_products`, with the path parameters and the fields of its input as input schema. A call runs
-through the same validation, session and handler as an HTTP request. Expose only what an agent should do.
+`.MCP()` on a route makes it a tool of `POST /mcp` for AI agents: `orbel.Get(r, "/products", product.List).MCP()`
+gives the tool `get_v1_products`, with the path parameters and the fields of its input as input schema. A call runs
+through the same middlewares, validation, session and handler as an HTTP request. Expose only what an agent should
+do.

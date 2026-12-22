@@ -57,7 +57,11 @@
             "integration_id": 15368
           },
           {
-            "context": "Lint",
+            "context": "Parity / Check",
+            "integration_id": 15368
+          },
+          {
+            "context": "Security",
             "integration_id": 15368
           },
           {

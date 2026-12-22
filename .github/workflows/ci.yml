@@ -31,31 +31,12 @@ jobs:
         with:
           go-version: ${{ matrix.go }}
 
-      - name: Code style
-        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: golangci-lint
+        run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 
-      - name: Vet
-        run: go vet ./...
-
-      - name: Tests
-        run: go test -race ./...
-
-  lint:
-    name: Lint
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version: '1.27'
-
-      - uses: golangci/golangci-lint-action@8f25b365ccfb0031033010d663245469e2b1e7f7 # v10.0.0
-        with:
-          version: v2.16.0
+      # The same target as on a laptop and in the git hooks: style, vet, lint, strict rules and tests.
+      - name: orbel check
+        run: make verify
 
   security:
     name: Security
@@ -71,7 +52,7 @@ jobs:
           go-version: '1.27'
 
       - name: No known vulnerability in the code, the dependencies or Go
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+        run: make vuln
 
   single-commit:
     name: Single commit

@@ -2,19 +2,43 @@
 package main
 
 import (
+	"context"
 	"log"
+	"os"
+	"os/signal"
+	"syscall"
+
+	orbel "github.com/orbelhq/go-framework"
 
 	"app/routes"
 )
 
 func main() {
-	app, err := routes.API()
-
-	if err == nil {
-		err = app.Run()
-	}
-
-	if err != nil {
+	if err := serve(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// serve runs the API of .env and the environment until an interrupt or a SIGTERM, then lets the requests in flight
+// finish.
+func serve() error {
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	app, err := load()
+	if err != nil {
+		return err
+	}
+
+	return app.Run(ctx)
+}
+
+// load builds the API with the configuration of .env and the environment.
+func load() (*orbel.App, error) {
+	cfg, err := orbel.LoadConfig(".env")
+	if err != nil {
+		return nil, err
+	}
+
+	return routes.API(cfg)
 }
