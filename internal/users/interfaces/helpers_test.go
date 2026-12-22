@@ -1,4 +1,4 @@
-package usersapi_test
+package interfaces_test
 
 import (
 	"reflect"
@@ -7,26 +7,26 @@ import (
 	"github.com/orbelhq/go-framework/orbeltest"
 	"github.com/orbelhq/go-framework/store"
 
-	"app/internal/users"
-	"app/internal/users/usersapi"
+	"app/internal/users/application"
+	"app/internal/users/interfaces"
 	"app/routes"
 )
 
 // page is the JSON of a list of users, shown the JSON of one user and invalid the JSON of a 422.
 type (
 	page struct {
-		Body []usersapi.Response `json:"data"`
+		Body []interfaces.Response `json:"data"`
 		Meta store.Meta
 	}
 	shown struct {
-		Body usersapi.Response `json:"data"`
+		Body interfaces.Response `json:"data"`
 	}
 	invalid struct {
 		Errors map[string][]string
 	}
 )
 
-var ada = users.CreateParams{Email: "ada@example.com", Name: "Ada"}
+var ada = application.CreateParams{Email: "ada@example.com", Name: "Ada"}
 
 // withAda is a client of an API where Ada was created, and the answer to its POST.
 func withAda(t *testing.T) (*orbeltest.Client, *orbeltest.Response) {

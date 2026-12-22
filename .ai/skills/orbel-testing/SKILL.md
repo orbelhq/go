@@ -5,17 +5,17 @@ description: Test an Orbel Go API with HTTP tests. Use when adding or changing a
 
 # Test
 
-HTTP tests of each endpoint live next to its handlers, in `internal/<domain>/<domain>api/`, in the package
-`<domain>api_test`. They hold to the limits of AGENTS.md too: one `if` per test at most, no block inside a loop.
+HTTP tests of each endpoint live next to its handlers, in `internal/<domain>/interfaces/`, in the package
+`interfaces_test`. They hold to the limits of AGENTS.md too: one `if` per test at most, no block inside a loop.
 Gather what a test checks in one comparison:
 
 ```go
 func TestAProductIsCreated(t *testing.T) {
 	api := orbeltest.New(t, routes.API)
-	res := api.Post("/v1/products", products.CreateParams{Name: "Lamp", Price: 35.5})
+	res := api.Post("/v1/products", application.CreateParams{Name: "Lamp", Price: 35.5})
 
 	var created struct {
-		Body productsapi.Response `json:"data"`
+		Body interfaces.Response `json:"data"`
 	}
 
 	res.Decode(&created)
@@ -35,7 +35,7 @@ func want(t *testing.T, action string, got, expected []any) {
 
 - Each test gets its own empty storage and cache.
 - A body is any value marshalled to JSON: the params of the domain, or a map to send a wrong type.
-- A list decodes into `struct{ Body []productsapi.Response `json:"data"`; Meta store.Meta }`; the errors of a
+- A list decodes into `struct{ Body []interfaces.Response `json:"data"`; Meta store.Meta }`; the errors of a
   `422` into `struct{ Errors map[string][]string }`.
 - Headers come in pairs: `api.Get("/v1/me", "Authorization", "Bearer "+token)`.
 - Upload: `api.PostForm("/v1/avatars", orbeltest.Form{"name": "Ada", "avatar": orbeltest.File("ada.png", png)})`.

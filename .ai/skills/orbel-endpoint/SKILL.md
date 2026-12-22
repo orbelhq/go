@@ -5,15 +5,15 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
 
 # Add an endpoint
 
-1. The input, if any, in `internal/<domain>/params.go`: a struct `PublishParams` with an `At string` field tagged
-   `json:"at" validate:"required,date"`.
-2. The rule in the `Service` of the domain: `func (s *Service) Publish(ctx context.Context, id int, params
-   PublishParams) (Product, error)`.
-3. One typed handler in `internal/<domain>/<domain>api/handler.go`:
-   `func (h *Handler) Publish(r *orbel.Request, params products.PublishParams) (Response, error)`.
+1. The input, if any, in `internal/<domain>/application/params.go`: a struct `PublishParams` with an `At string` field
+   tagged `json:"at" validate:"required,date"`.
+2. The rule in the `Service` of the domain, `internal/<domain>/application/service.go`: `func (s *Service)
+   Publish(ctx context.Context, id int, params PublishParams) (domain.Product, error)`.
+3. One typed handler in `internal/<domain>/interfaces/handler.go`:
+   `func (h *Handler) Publish(r *orbel.Request, params application.PublishParams) (Response, error)`.
 4. One route in `routes/<domain>.go`: `orbel.Post(r, "/products/{id}/publish", product.Publish).Summary("Publish
-   a product").Returns(productsapi.Example)`. The handler gives the input and the output to the OpenAPI document.
-5. A test in `internal/<domain>/<domain>api/`, then `orbel check`.
+   a product").Returns(products.Example)`. The handler gives the input and the output to the OpenAPI document.
+5. A test in `internal/<domain>/interfaces/`, then `orbel check`.
 
 | Read | With |
 | --- | --- |

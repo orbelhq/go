@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-22
+
 ### Added
 
 - `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
@@ -16,6 +18,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Requires the core 1.1.0. The domain `users` has the layout that `orbel make resource` writes: the façade
+  `internal/users/users.go` and four layers, `interfaces` (handlers, `Response`, HTTP tests), `application`
+  (`Service`, params, seed), `domain` (`User`) and `infrastructure` (its table).
+- `routes/v1.go` lists the routes of each domain in `v1Routes`, which `V1` runs: `make resource` adds one line there,
+  and a version of 50 domains stays within the limits of `orbel check`.
+- `.golangci.yml` is the copy of the rules of `orbel check` 1.1, which keep HTTP out of the inner layers.
+- `.env.example` says that `APP_DEBUG=true` counts only with `APP_ENV` local, development or testing, and explains
+  `APP_HOSTS`, which answers `421` to another host.
 - Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
 - The skill `orbel-sessions` keeps an id and a name in the session, no longer the whole account.
 - `routes/users.go` says that the example routes are open to anyone, and `.env.example` gives the name of the session
@@ -205,7 +215,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/orbelhq/go/compare/v0.10.0...v0.11.0

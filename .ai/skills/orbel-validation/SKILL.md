@@ -5,8 +5,8 @@ description: Validate the input of an Orbel Go endpoint with validate tags. Use 
 
 # Validate input
 
-The input is a struct of the application layer, in `internal/<domain>/params.go`, and the second argument of the
-handler:
+The input is a struct of the application layer, in `internal/<domain>/application/params.go`, and the second argument of
+the handler:
 
 ```go
 type CreateParams struct {

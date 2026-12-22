@@ -1,26 +1,26 @@
-// Package usersapi is the interface layer of the users: the handlers of their routes and the JSON they answer.
-// It reaches the users through users.Service only.
-package usersapi
+// Package interfaces answers the routes of the users: the typed handlers and the JSON they give.
+// It is in the plural since interface is a keyword of Go.
+package interfaces
 
 import (
 	orbel "github.com/orbelhq/go-framework"
 	"github.com/orbelhq/go-framework/store"
 
-	"app/internal/users"
+	"app/internal/users/application"
 )
 
-// Handler answers the routes of users in routes/users.go. An unknown id answers 404 by itself.
+// Handler answers the routes of users. An unknown id answers 404 by itself.
 type Handler struct {
-	service *users.Service
+	service *application.Service
 }
 
 // NewHandler answers with the users of the service.
-func NewHandler(service *users.Service) *Handler {
+func NewHandler(service *application.Service) *Handler {
 	return &Handler{service: service}
 }
 
 // List answers GET /v1/users: the users, 20 per page (?page=2), filtered and sorted (?name=Ada&sort=-id).
-func (h *Handler) List(r *orbel.Request, params users.ListParams) (store.Page[Response], error) {
+func (h *Handler) List(r *orbel.Request, params application.ListParams) (store.Page[Response], error) {
 	page, err := h.service.List(r.Context(), r.Page(), params)
 
 	return store.MapPage(page, NewResponse), err
@@ -34,7 +34,7 @@ func (h *Handler) Get(r *orbel.Request, _ orbel.None) (Response, error) {
 }
 
 // Create answers POST /v1/users: creates a user from the validated body, answers 201 with its Location.
-func (h *Handler) Create(r *orbel.Request, params users.CreateParams) (*orbel.Response, error) {
+func (h *Handler) Create(r *orbel.Request, params application.CreateParams) (*orbel.Response, error) {
 	user, err := h.service.Create(r.Context(), params)
 	if err != nil {
 		return nil, err
@@ -44,7 +44,7 @@ func (h *Handler) Create(r *orbel.Request, params users.CreateParams) (*orbel.Re
 }
 
 // Update answers PATCH /v1/users/1: changes the fields sent, unless If-Match names another version.
-func (h *Handler) Update(r *orbel.Request, params users.UpdateParams) (Response, error) {
+func (h *Handler) Update(r *orbel.Request, params application.UpdateParams) (Response, error) {
 	if err := h.unchanged(r); err != nil {
 		return Response{}, err
 	}
