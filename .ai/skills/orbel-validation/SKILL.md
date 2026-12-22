@@ -10,7 +10,7 @@ the handler:
 
 ```go
 type CreateParams struct {
-	Email string `json:"email" validate:"required,email,unique=users"`
+	Email string `json:"email" validate:"required,email,lowercase,unique=users"`
 	Name  string `json:"name" validate:"required,max=80"`
 }
 ```
@@ -25,6 +25,7 @@ The type comes from the Go type of the field: `string`, `int`, `float64`, `bool`
 | --- | --- |
 | `required`, `nullable` | must be sent and not empty; may be `null` |
 | `email`, `url`, `date`, `datetime`, `uuid` | format of a string (`date` is `2026-12-31`) |
+| `lowercase` | the text is kept in lowercase: with `unique`, `Ada@Example.com` and `ada@example.com` are one email |
 | `min=3`, `max=80` | length of a string, value of a number, count of a slice, size of a file in KB |
 | `oneof=id -id name` | one of the values, separated by spaces; a `Sort` field of a list allows its sorts |
 | `unique=users` | no other row of the table holds the value; keep a `UNIQUE` constraint in the migration too |

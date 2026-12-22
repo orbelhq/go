@@ -60,13 +60,16 @@ func TestTheListFiltersAndSorts(t *testing.T) {
 		[]any{[]string{"Alan", "Ada"}, 1, http.StatusUnprocessableEntity})
 }
 
-func TestAnEmailIsUsedOnlyOnce(t *testing.T) {
+func TestAnEmailIsUsedOnlyOnceWhateverItsCase(t *testing.T) {
 	api, _ := withAda(t)
-	taken := errorsOf(api.Post("/v1/users", users.CreateParams{Email: ada.Email, Name: "Other"}))
-	own := api.Patch("/v1/users/1", users.UpdateParams{Email: &ada.Email}).Status
+	upper := strings.ToUpper(ada.Email)
+	taken := errorsOf(api.Post("/v1/users", users.CreateParams{Email: upper, Name: "Other"}))
 
-	want(t, "errors.email of a taken email, PATCH with its own email", []any{taken["email"], own},
-		[]any{[]string{"The email field is already taken."}, http.StatusOK})
+	var own shown
+
+	api.Patch("/v1/users/1", users.UpdateParams{Email: &upper}).Decode(&own)
+	want(t, "errors.email of a taken email, PATCH with its own email", []any{taken["email"], own.Body.Email},
+		[]any{[]string{"The email field is already taken."}, ada.Email})
 }
 
 func TestAnInvalidUserIsRejectedWith422(t *testing.T) {
