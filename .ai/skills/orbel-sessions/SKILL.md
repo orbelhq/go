@@ -16,7 +16,7 @@ func (h *Handler) Create(r *orbel.Request, params auth.Credentials) (*orbel.Resp
 		return nil, err
 	}
 
-	session, err := h.sessions.Start(r.Context(), account)
+	session, err := h.sessions.Start(r.Context(), auth.Session{AccountID: account.ID, Name: account.Name})
 	if err != nil {
 		return nil, err
 	}
@@ -29,8 +29,9 @@ func (h *Handler) Create(r *orbel.Request, params auth.Credentials) (*orbel.Resp
 
 - Check the credentials against a stored hash, never a password in clear: `bcrypt.CompareHashAndPassword` of
   `golang.org/x/crypto/bcrypt`. A wrong email and a wrong password answer the same `401`, with the same message.
+- What a session holds, `auth.Session`, is a struct of its own: an id and a name, never the account nor its hash.
 - `.RequireSession()` on a route answers `401` without `Authorization: Bearer <token>`; the handler reads the
-  session with `r.Session().Decode(&account)`. Logout: `h.sessions.End(r.Context(), r.Session())`.
+  session with `r.Session().Decode(&signedIn)`. Logout: `h.sessions.End(r.Context(), r.Session())`.
 - Tokens are opaque; only their SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds.
 - For a browser, `SESSION_COOKIE=true`: answer with `.WithCookie(h.sessions.Cookie(session))` on the
   `*orbel.Response` and return `session.CSRFToken()`; the browser sends it in `X-CSRF-Token` on every `POST`, `PUT`,

@@ -1,4 +1,5 @@
-.env
+.env*
+!.env.example
 /api
 coverage.out
 /storage/database.sqlite*
