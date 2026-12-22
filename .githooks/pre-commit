@@ -1,4 +1,3 @@
 #!/bin/sh
-# Installed by `git config core.hooksPath .githooks`. CI runs the same `orbel check`: skipping this hook only moves
-# the failure to CI.
-exec go run ./cmd/orbel check
+# Installed by `make hooks`: orbel check before each commit. `make check` runs everything before a push.
+exec make verify

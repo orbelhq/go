@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `make check`, the single verification: `orbel check`, then govulncheck. `make hooks` installs the git hooks, and a
+  pre-push hook runs `make check`.
+- golangci-lint refuses a skipped test (`forbidigo`).
+
 ## [1.0.0] - 2026-12-21
 
 ### Changed

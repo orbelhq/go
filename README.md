@@ -41,7 +41,7 @@ curl localhost:8000/v1/users
 Or open http://localhost:8000/docs to read and try every route.
 
 `orbel list` shows every command, and [AGENTS.md](AGENTS.md) explains where code goes and the limits the code
-keeps. `orbel check` verifies the work; `git config core.hooksPath .githooks` runs it before each commit. Without
+keeps. `make check` verifies the work; `make hooks` makes git run it before each push. Without
 the `orbel` command, `go run ./cmd/orbel` takes the same arguments.
 
 ## Versions
