@@ -13,7 +13,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Every test is in `tests/feature/`: `api_test.go` for the API as a whole, and a folder per domain, `users/`, whose tests
   use the names of the façade, `users.CreateParams` and `users.Response`.
-- Requires the core at the commit that writes the routes of a new domain in `routes/<package>.go`.
+- Requires the core at the commit that writes the routes of a new domain in `routes/<package>.go` and its test in
+  `tests/feature/<package>/`.
 
 ## [1.1.0] - 2026-12-22
 
