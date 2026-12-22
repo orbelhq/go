@@ -24,8 +24,8 @@ It writes the façade and the four layers of the domain, from the model name in 
 | `routes/products.go` | contract | `productRoutes`: one line per route |
 | `tests/feature/products/products_test.go` | test | The HTTP tests of the routes, with the names of the façade |
 
-It adds `productRoutes` to the list `v1Routes` in `routes/v1.go`, one line per domain. The core that `go.mod` requires still
-writes the test beside the façade: until the next one, move it to `tests/feature/products/`. Run `orbel check` after it.
+It adds `productRoutes` to the list `v1Routes` in `routes/v1.go`, one line per domain. Run
+`orbel check` after it.
 
 Design first: `orbel make api openapi.json` does the same for each `POST /v1/products` of an OpenAPI document in
 JSON, with the `validate` tags read from the schema of its body. A domain already in `internal/` is left as it is.
