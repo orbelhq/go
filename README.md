@@ -46,12 +46,11 @@ the same arguments.
 
 | Path | What it holds |
 | --- | --- |
-| `routes/v1.go` | Version 1 of your API: one line per domain |
-| `routes/users.go` | The routes of an example domain, one line per endpoint |
-| `routes/api.go` | The versions of the API and its middlewares |
-| `internal/users/` | An example domain: its façade `users.go`, and four layers: `interfaces/` (handler, response), `application/` (use cases), `domain/` (model), `infrastructure/` (table) |
+| `routes/api.go` | The middlewares of your API and its versions: one line per domain |
+| `internal/users/` | An example domain: its façade `users.go`, and four layers: `interfaces/` (routes, handler, response), `application/` (use cases), `domain/` (model), `infrastructure/` (table) |
 | `tests/feature/` | HTTP tests, run without a server: `api_test.go`, and a folder per domain |
 | `database/migrations/` | The SQL migrations of `orbel migrate` |
+| `database/seeds/` | The rows of development of `orbel db seed`, a file per domain |
 | `cmd/api/`, `cmd/orbel/` | The API, and the command line of the project |
 | `storage/` | The JSON files used to store data, and the cache |
 | `.env.example` | Configuration |
@@ -71,7 +70,7 @@ the same arguments.
 
 ## Before Going Online
 
-The users routes of `routes/users.go` are an example, open to anyone: protect those that change data with
+The routes of `internal/users/interfaces/routes.go` are an example, open to anyone: protect those that change data with
 `RequireSession()`, or remove them. Keep `APP_DEBUG=false` on a server.
 
 ## Documentation

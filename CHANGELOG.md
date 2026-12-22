@@ -13,8 +13,10 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 - Every test is in `tests/feature/`: `api_test.go` for the API as a whole, and a folder per domain, `users/`, whose tests
   use the names of the façade, `users.CreateParams` and `users.Response`.
-- Requires the core at the commit that writes the routes of a new domain in `routes/<package>.go` and its test in
-  `tests/feature/<package>/`.
+- `routes/api.go` is the only file of routes: a list for each version, `v1`, with one line per domain, `users.Routes`.
+  The endpoints of the users are in `internal/users/interfaces/routes.go`. `routes/v1.go` and `routes/users.go` are gone.
+- The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
+- Requires the core at the commit that writes a new domain this way.
 
 ## [1.1.0] - 2026-12-22
 

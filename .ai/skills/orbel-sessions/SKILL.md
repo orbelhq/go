@@ -25,8 +25,8 @@ func (h *Handler) Create(r *orbel.Request, params application.Credentials) (*orb
 }
 ```
 
-`h.sessions` is `app.Sessions()`: `routes/auth.go` calls the façade, `auth.NewHandler(app.Storage(),
-app.Sessions())`, which gives it to `interfaces.NewHandler` with the service.
+`h.sessions` is `app.Sessions()`: `Routes` of the façade `internal/auth/auth.go` gives it to the handler with the
+service, `interfaces.NewHandler(NewService(app.Storage()), app.Sessions()).Routes(r)`.
 
 - Check the credentials against a stored hash, never a password in clear: `bcrypt.CompareHashAndPassword` of
   `golang.org/x/crypto/bcrypt`. A wrong email and a wrong password answer the same `401`, with the same message.

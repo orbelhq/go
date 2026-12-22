@@ -14,24 +14,24 @@ It writes the façade and the four layers of the domain, from the model name in 
 
 | File | Layer | Holds |
 | --- | --- | --- |
-| `internal/products/products.go` | façade | `NewHandler`, `NewService`, and the names other code uses |
+| `internal/products/products.go` | façade | `Routes`, `NewService`, and the names other code uses |
+| `internal/products/interfaces/routes.go` | interface | `Routes`: the endpoints, one call each |
 | `internal/products/interfaces/handler.go` | interface | `Handler`: the typed handlers of the routes |
 | `internal/products/interfaces/response.go` | interface | `Response`, the public JSON, `NewResponse` and `Example` |
 | `internal/products/application/service.go` | application | `Service`: `List`, `Find`, `Create`, `Update`, `Delete` |
 | `internal/products/application/params.go` | application | `CreateParams` and `UpdateParams`, with their `validate` tags |
 | `internal/products/domain/product.go` | domain | `Product`, a plain struct with json tags in snake_case |
 | `internal/products/infrastructure/table.go` | infrastructure | `NewTable`, the table `products` |
-| `routes/products.go` | contract | `productRoutes`: one line per route |
 | `tests/feature/products/products_test.go` | test | The HTTP tests of the routes, with the names of the façade |
 
-It adds `productRoutes` to the list `v1Routes` in `routes/v1.go`, one line per domain. Run
+It adds `products.Routes` to the list `v1` of `routes/api.go`, one line per domain. Run
 `orbel check` after it.
 
 Design first: `orbel make api openapi.json` does the same for each `POST /v1/products` of an OpenAPI document in
 JSON, with the `validate` tags read from the schema of its body. A domain already in `internal/` is left as it is.
 
 - The interface layer calls the `Service`; the application, domain and infrastructure layers never import
-  `net/http` nor `orbel` (`depguard` refuses it).
+  `net/http` nor `orbel` (`depguard` refuses it). The façade imports `orbel` for its `Routes` only.
 - Another domain reaches products through `*products.Service`, received in its constructor:
   `orders.NewService(storage, catalog)`. It never imports a layer of products, nor reads the table `products`.
 - Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`; the `Service` of posts

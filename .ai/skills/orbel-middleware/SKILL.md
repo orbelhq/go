@@ -8,7 +8,7 @@ description: Add behaviour around the requests of an Orbel Go API (CORS, rate li
 | Scope | Where |
 | --- | --- |
 | Every route | `app.Use(...)` in `routes/api.go`, the first one outermost |
-| Some routes | `r.Use(...)` on their router, where their routes are, in `routes/` |
+| Some routes | `r.Use(...)` on their router, where their routes are, in `internal/<domain>/interfaces/routes.go` |
 
 - Rate limit: `app.Throttle("api", 60, time.Minute)` answers `429` with `Retry-After`; a stricter one for a sign-in:
   `app.Throttle("login", 5, time.Minute)`. Behind a load balancer, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each
