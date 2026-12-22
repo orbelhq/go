@@ -25,7 +25,7 @@ func (h *Handler) Create(r *orbel.Request, params application.Credentials) (*orb
 }
 ```
 
-`h.sessions` is `app.Sessions()`: `routes/auth.go` calls the façade, `auth.NewHandler(app.Storage(),
+`h.sessions` is `app.Sessions()`: `authRoutes` in `routes/v1.go` calls the façade, `auth.NewHandler(app.Storage(),
 app.Sessions())`, which gives it to `interfaces.NewHandler` with the service.
 
 - Check the credentials against a stored hash, never a password in clear: `bcrypt.CompareHashAndPassword` of

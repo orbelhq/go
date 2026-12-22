@@ -5,6 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `routes/v1.go` holds the routes of every domain, one function each, below the list `v1Routes`: `routes/users.go` is
+  gone.
+- Every test is in `tests/feature/`, a file per domain, and calls the API through the façade of the domain.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
