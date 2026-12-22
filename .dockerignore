@@ -1,5 +1,5 @@
 .git
-.env
+**/.env*
 /api
 coverage.out
 storage/data/*.json

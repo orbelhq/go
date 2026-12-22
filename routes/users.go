@@ -9,6 +9,9 @@ import (
 
 // userRoutes declares the routes of users in a version: userRoutes(r, app) in V1. One line per route: method, path
 // and handler, then its summary and example response; the handler gives the input and the output.
+//
+// They are an example, open to anyone: before you put the API online, protect those that change something with
+// RequireSession(), or remove them.
 func userRoutes(r *orbel.Router, app *orbel.App) {
 	user := usersapi.NewHandler(users.NewService(app.Storage()))
 

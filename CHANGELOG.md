@@ -7,10 +7,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- `AGENTS.md` has a section `Security`: what a coding agent never does with the secrets, the data and the protections of
+  the project.
 - `AGENTS.md` says how to log from a service.
 - `make check`, the single verification: `orbel check`, then govulncheck. `make hooks` installs the git hooks, and a
   pre-push hook runs `make check`.
 - golangci-lint refuses a skipped test (`forbidigo`).
+
+### Changed
+
+- Git ignores every `.env` file, such as `.env.production`, except `.env.example`; Docker leaves them all out.
+- The skill `orbel-sessions` keeps an id and a name in the session, no longer the whole account.
+- `routes/users.go` says that the example routes are open to anyone, and `.env.example` gives the name of the session
+  cookie, `__Host-orbel_session`.
 
 ## [1.0.0] - 2026-12-21
 
