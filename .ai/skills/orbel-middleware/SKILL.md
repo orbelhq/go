@@ -7,7 +7,7 @@ description: Add behaviour around the requests of an Orbel Go API (CORS, rate li
 
 | Scope | Where |
 | --- | --- |
-| Every route | `app.Use(...)` in `routes/api.go`, the first one outermost |
+| Every route | `app.Use(...)` in `bootstrap/app.go`, the first one outermost |
 | Some routes | `orbel.Group("/admin").Use(...).Routes(...)`, in `internal/<domain>/routes.go` |
 | One route | `.Use(...)` on the route, in `internal/<domain>/routes.go` |
 
@@ -19,8 +19,8 @@ description: Add behaviour around the requests of an Orbel Go API (CORS, rate li
 
 # Write one
 
-A middleware is a standard `func(next http.Handler) http.Handler`, in a file of `routes/`, such as
-`routes/require_client.go`:
+A middleware is a standard `func(next http.Handler) http.Handler`, in a file of `bootstrap/middleware/`, such as
+`bootstrap/middleware/require_client.go`:
 
 ```go
 // RequireClient refuses a request that does not name its client.

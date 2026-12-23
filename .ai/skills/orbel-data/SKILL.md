@@ -38,7 +38,7 @@ The service calls `s.table.Change(ctx, id, (*User).Deactivate)`: of two requests
 stored. Writes of several tables that hold together go in `storage.Transaction(ctx, func(ctx context.Context) error {...})`.
 
 `DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
-`mysql://user:password@host:3306/name`. For PostgreSQL or MySQL, import its driver in `routes/api.go` in place of SQLite:
+`mysql://user:password@host:3306/name`. For PostgreSQL or MySQL, import its driver in `bootstrap/app.go` in place of SQLite:
 `github.com/jackc/pgx/v5/stdlib` or `github.com/go-sql-driver/mysql`.
 
 ## Migrations
@@ -61,6 +61,6 @@ loop: `FindMany(ctx, ids)` reads many rows at once.
 ## Seeds
 
 `database/seeds/<domain>.go` creates fake rows through the service, with `seeder.Add("products", 20, ...)`, and
-`routes/api.go` declares it with `app.Seeds(seeds.Users, seeds.Products)`. `database/seeds/users.go` is the example. `Fake`
+`bootstrap/routes.go` declares it with `app.Seeds(seeds.Users, seeds.Products)`. `examples/flat/database/seeds/users.go` is an example. `Fake`
 gives `Name()`, `Email()`, `Word()`, `Sentence(6)`, `Number(1, 100)`, `Bool()`, `Date()` and
 `store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them.

@@ -10,16 +10,20 @@ says how to move a project.
 
 ### Added
 
-- `POST /v1/users/{id}/deactivate`, the example of a business rule: refused with `409` the second time.
+- `examples/flat`, the users, a file per role, and `examples/layered`, the orders, whose rules import nothing of Orbel. The
+  CI checks both as projects.
+- `POST /v1/users/{id}/deactivate` in the first one, the example of a business rule: refused with `409` the second time.
 - The container applies the migrations before the API starts, and holds the command `orbel`.
 - `APP_VERSION`, `DATABASE_MAX_CONNECTIONS`, `CACHE_PATH` and `UPLOAD_PATH` in `.env.example`, whose settings have the
   order and the words of the other languages of Orbel.
 
 ### Changed
 
-- **Breaking:** a domain is a flat package, `internal/users/`, with a file per role: `routes.go`, `handler.go`, `params.go`,
-  `response.go`, `service.go` and the model. The façade and the four layers are gone.
-- **Breaking:** `routes/api.go` declares the API, `func API(app *orbel.App)`.
+- **Breaking:** `internal/` is empty: `orbel make resource` writes the first domain.
+- **Breaking:** a domain is a flat package, with a file per role: `routes.go`, `handler.go`, `params.go`,
+  `response.go`, `service.go` and the model. The façade is gone, and the layers are a choice.
+- **Breaking:** `bootstrap/app.go` declares the API, `func API(app *orbel.App)`, with what every domain shares, and
+  `bootstrap/routes.go` lists the domains of each version. `routes/` is gone.
 - **Breaking:** the users are in SQLite, `storage/database.sqlite`: run `orbel migrate` first. `STORAGE_DRIVER` is gone.
 - The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
 - A change of a user refuses an empty name, as its creation does.

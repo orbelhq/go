@@ -1,0 +1,82 @@
+package orders_test
+
+import (
+	"encoding/json"
+	"net/http"
+	"strings"
+	"testing"
+
+	"github.com/orbelhq/go-framework/v2/orbeltest"
+
+	"app/bootstrap"
+)
+
+// lines are what the customer of the tests orders.
+const lines = `"lines":[{"product":"Lamp","quantity":2,"unit_price":3550}]`
+
+// apiWithOrder is an API of its own, with the path of an order that was placed there.
+func apiWithOrder(t *testing.T) (api *orbeltest.Client, path string) {
+	t.Helper()
+
+	api = orbeltest.New(t, bootstrap.API)
+	placed := api.Post("/v1/orders", json.RawMessage(`{"customer":"Ada",`+lines+`}`))
+
+	return api, placed.Header.Get("Location")
+}
+
+func TestAnOrderIsPlacedWithItsTotalThenShown(t *testing.T) {
+	api, path := apiWithOrder(t)
+	shown := api.Get(path)
+	id := strings.TrimPrefix(path, "/v1/orders/")
+	expected := `{"data":{"id":"` + id + `","customer":"Ada",` + lines + `,"status":"placed","total":7100}}`
+
+	if string(shown.Body) != expected || shown.Header.Get("ETag") != `"1"` {
+		t.Errorf("GET %s = %s %s, want %s, version 1", path, shown.Body, shown.Header.Get("ETag"), expected)
+	}
+}
+
+func TestAnOrderIsPaidOnTheVersionThatTheClientRead(t *testing.T) {
+	api, path := apiWithOrder(t)
+	paid := api.Post(path+"/pay", nil, "If-Match", `"1"`)
+	late := api.Post(path+"/cancel", nil, "If-Match", `"1"`)
+
+	if paid.Status != http.StatusOK || !strings.Contains(string(paid.Body), `"status":"paid"`) {
+		t.Errorf("pay = %d %s, want 200, paid", paid.Status, paid.Body)
+	}
+
+	if late.Status != http.StatusPreconditionFailed {
+		t.Errorf("cancel on an old version = %d, want 412", late.Status)
+	}
+}
+
+func TestAPaidOrderIsNotCancelled(t *testing.T) {
+	api, path := apiWithOrder(t)
+	api.Post(path+"/pay", nil, "If-Match", `"1"`)
+
+	var refused struct{ Title, Detail string }
+
+	res := api.Post(path+"/cancel", nil, "If-Match", `"2"`)
+	if err := json.Unmarshal(res.Body, &refused); err != nil {
+		t.Fatal(err)
+	}
+
+	isExplained := refused.Title == "The order is closed" && refused.Detail == "The order is already paid."
+	if res.Status != http.StatusConflict || !isExplained {
+		t.Errorf("cancel = %d %+v, want 409 and why", res.Status, refused)
+	}
+}
+
+func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
+	const unknown = "/v1/orders/0195f3a0-0000-7000-8000-000000000001"
+
+	api, path := apiWithOrder(t)
+
+	for expected, res := range map[int]*orbeltest.Response{
+		http.StatusPreconditionRequired: api.Post(path+"/pay", nil),
+		http.StatusNotFound:             api.Post(unknown+"/pay", nil, "If-Match", `"1"`),
+	} {
+		if res.Status != expected {
+			t.Errorf("pay = %d %s, want %d", res.Status, res.Body, expected)
+		}
+	}
+}
