@@ -15,7 +15,7 @@ type UseCases struct {
 	Cancel *application.CancelOrder
 }
 
-// Handler answers the routes of the orders. An unknown id answers 404 by itself.
+// Handler answers the routes of the orders.
 type Handler struct {
 	orders UseCases
 }

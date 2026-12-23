@@ -3,7 +3,9 @@ package infrastructure
 
 import (
 	"context"
+	"errors"
 
+	orbeldomain "github.com/orbelhq/go-framework/v2/domain"
 	"github.com/orbelhq/go-framework/v2/store"
 
 	"app/internal/orders/domain"
@@ -55,11 +57,11 @@ func NewSQLOrders(storage *store.Storage) *SQLOrders {
 	return &SQLOrders{table: store.NewKeyedTable[Order, string](storage)}
 }
 
-// Find reads the order. An unknown id is an error of the table, which the API answers with 404.
+// Find reads the order.
 func (s *SQLOrders) Find(ctx context.Context, id string) (domain.Order, error) {
 	row, err := s.table.Find(ctx, id)
 
-	return row.toDomain(), err
+	return row.toDomain(), translated(err)
 }
 
 // Add stores a new order.
@@ -79,5 +81,14 @@ func (s *SQLOrders) Change(ctx context.Context, id string, rule func(*domain.Ord
 		return err
 	})
 
-	return row.toDomain(), err
+	return row.toDomain(), translated(err)
+}
+
+// translated is the error of the table in the words of the domain, which knows no table.
+func translated(err error) error {
+	if _, isMissing := errors.AsType[*orbeldomain.NotFoundError](err); isMissing {
+		return domain.ErrNotFound
+	}
+
+	return err
 }
