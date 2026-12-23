@@ -8,7 +8,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	orbel "github.com/orbelhq/go-framework"
+	orbel "github.com/orbelhq/go-framework/v2"
 
 	"app/routes"
 )
@@ -40,5 +40,5 @@ func load() (*orbel.App, error) {
 		return nil, err
 	}
 
-	return routes.API(cfg)
+	return orbel.New(cfg, routes.API)
 }

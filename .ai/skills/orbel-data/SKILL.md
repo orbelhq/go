@@ -5,41 +5,62 @@ description: Store the data of an Orbel Go API (JSON files or SQL, migrations, s
 
 # Store data
 
-The `Service` of a domain keeps its model in a `*store.Table`: `store.NewTable[Product](storage)` gives
-`Paginate`, `Find`, `FindMany`, `First`, `Create`, `Update` and `Delete` on the table `products`, named after the
-model. Each takes the context first: `s.table.Find(ctx, id)`. `Create` and `Update` take the params of the request;
-`Paginate(ctx, page, filter, store.SortBy("-id"))` a struct whose json fields filter the rows.
+The service of a domain opens its table: `store.NewTable[Product](storage)`, the table `products`, named after the model.
+Each call takes the context first:
 
-| `.env` | Where rows live |
+| Call | What it does |
 | --- | --- |
-| `STORAGE_DRIVER=json` (default) | One JSON file per table: `storage/data/products.json` |
-| `STORAGE_DRIVER=database` | The table `products` of the database of `DATABASE_URL` |
+| `Paginate(ctx, page, filter{Name: name}, store.SortBy("-id"))` | A page of the rows with equal values: a field tagged `omitempty` is left out when it is empty |
+| `Find(ctx, id)`, `FindMany(ctx, ids)`, `First(ctx, filter)` | One row, or many at once |
+| `Create(ctx, values)` | Adds a row, and gives it with its id |
+| `Update(ctx, id, values, checks...)`, `Delete(ctx, id, checks...)` | Changes or removes a row, once the checks accept it |
+| `Change(ctx, id, rule)` | Reads, decides and writes in one step |
 
-Tables work the same with both. `DATABASE_URL` is `sqlite:storage/database.sqlite`,
-`postgres://user:password@host:5432/name` or `mysql://user:password@host:3306/name`. For PostgreSQL or MySQL,
-import its driver in `routes/api.go` in place of SQLite: `github.com/jackc/pgx/v5/stdlib` or
-`github.com/go-sql-driver/mysql`.
+The model is a struct with json tags in snake_case and an `ID int`. A field tagged `store:"unique"`, with a `UNIQUE`
+constraint in the migration, answers `422` when its value is taken.
+
+A business rule is a method of the model, in `<model>.go`. It changes the model, or returns a `domain.Refused`, answered
+with `409`:
+
+```go
+func (u *User) Deactivate() error {
+	if !u.Active {
+		return domain.Refused("The user is already deactivated.")
+	}
+
+	u.Active = false
+
+	return nil
+}
+```
+
+The service calls `s.table.Change(ctx, id, (*User).Deactivate)`: of two requests at once, the second gets what the first
+stored. Writes of several tables that hold together go in `storage.Transaction(ctx, func(ctx context.Context) error {...})`.
+
+`DATABASE_URL` is `sqlite:storage/database.sqlite` by default, `postgres://user:password@host:5432/name` or
+`mysql://user:password@host:3306/name`. For PostgreSQL or MySQL, import its driver in `routes/api.go` in place of SQLite:
+`github.com/jackc/pgx/v5/stdlib` or `github.com/go-sql-driver/mysql`.
 
 ## Migrations
 
 ```bash
 orbel make migration create_products   # database/migrations/0002_create_products.sql
-orbel migrate                          # applies the new files, each in a transaction
+orbel migrate                          # applies the new files, in order
 orbel migrate status                   # applied or pending
 ```
 
-A table has an integer `id` primary key. A migration already applied is never edited: add one.
+Write the SQL of your database, with an integer `id` that it gives itself. An applied migration is never edited: add one.
 
 ## Queries
 
-`app.DB()` is a `*sql.DB`, given to the `Service` that needs it. Values always go through placeholders:
-`db.QueryContext(ctx, "SELECT ... WHERE price <= ?", highest)` (`$1` on PostgreSQL). Paginate every list; never
-query inside a loop over rows: `FindMany(ctx, ids)` reads the rows of many ids at once.
+A query that a table does not have goes through `storage.Connection(ctx)`, in the service: it joins the transaction of the
+context. Values are always arguments, never in the text of a query:
+`QueryContext(ctx, "SELECT ... WHERE price <= ?", highest)` (`$1` on PostgreSQL). Paginate every list; never query inside a
+loop: `FindMany(ctx, ids)` reads many rows at once.
 
 ## Seeds
 
-A domain has `func Seed(ctx context.Context, seed *store.Seeder) error` in `internal/<domain>/application/seed.go`,
-given by its façade and added in `routes/api.go` with `app.AddSeeds(products.Seed)`. It returns `seed.Table(ctx,
-"products", 20, fakeProduct)`, where `func fakeProduct(fake *store.Fake, n int) any` returns the `CreateParams` of row
-n, made with `fake.Name()`, `fake.Email()`, `fake.Sentence(6)`, `fake.Number(1, 100)`, `fake.Bool()`, `fake.Date()` or
-`store.Pick(fake, values)`. `orbel db seed` runs them.
+`database/seeds/<domain>.go` creates fake rows through the service, with `seeder.Add("products", 20, ...)`, and
+`routes/api.go` declares it with `app.Seeds(seeds.Users, seeds.Products)`. `database/seeds/users.go` is the example. `Fake`
+gives `Name()`, `Email()`, `Word()`, `Sentence(6)`, `Number(1, 100)`, `Bool()`, `Date()` and
+`store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them.

@@ -1,18 +1,29 @@
-# orbel up starts the API on http://localhost:8000; orbel logs -f api follows it; orbel down stops it.
+# orbel up starts the API on http://localhost:8000; orbel logs follows it; orbel down stops it.
+x-api: &api
+  build: .
+  # .env is for development: APP_DEBUG=true stays on the 127.0.0.1 port below, never on a public one.
+  env_file:
+    - path: .env
+      required: false
+  volumes:
+    - storage:/app/storage
+
 services:
+  # Applies the migrations, then ends: the API starts after it.
+  migrate:
+    <<: *api
+    entrypoint: ["/app/orbel", "migrate"]
+
   api:
-    build: .
+    <<: *api
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:${PORT:-8000}:8000"
-    # .env is for development: APP_DEBUG=true stays on the 127.0.0.1 port above, never on a public one.
-    env_file:
-      - path: .env
-        required: false
     environment:
       HOST: "0.0.0.0"
       PORT: "8000"
-    volumes:
-      - storage:/app/storage
 
 volumes:
   storage:

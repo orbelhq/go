@@ -6,34 +6,34 @@ description: Add a business domain to an Orbel Go API (model, params, Service, h
 # Add a domain
 
 ```bash
-orbel make resource Product name:string price:float in_stock:bool
+orbel make resource Product name:string price:number in_stock:boolean
+orbel migrate
 ```
 
-It writes the façade and the four layers of the domain, from the model name in PascalCase and its fields
-(`string`, `int`, `float`, `bool`):
+The first word is the name of the model in PascalCase, then come its fields: `string`, `email`, `url`, `uuid`, `date`,
+`datetime`, `integer`, `number` or `boolean`. It writes a flat package, with a file per role:
 
-| File | Layer | Holds |
-| --- | --- | --- |
-| `internal/products/products.go` | façade | `NewHandler`, `NewService`, and the names other code uses |
-| `internal/products/interfaces/handler.go` | interface | `Handler`: the typed handlers of the routes |
-| `internal/products/interfaces/response.go` | interface | `Response`, the public JSON, `NewResponse` and `Example` |
-| `internal/products/interfaces/products_test.go` | interface | The HTTP tests of the routes |
-| `internal/products/application/service.go` | application | `Service`: `List`, `Find`, `Create`, `Update`, `Delete` |
-| `internal/products/application/params.go` | application | `CreateParams` and `UpdateParams`, with their `validate` tags |
-| `internal/products/domain/product.go` | domain | `Product`, a plain struct with json tags in snake_case |
-| `internal/products/infrastructure/table.go` | infrastructure | `NewTable`, the table `products` |
-| `routes/products.go` | contract | `productRoutes`: one line per route |
+| File | Holds |
+| --- | --- |
+| `internal/products/routes.go` | `Routes(app)`: the list of its endpoints |
+| `internal/products/handler.go` | `Handler`: what answers each route |
+| `internal/products/params.go` | `ListParams`, `ShowParams`, `CreateParams` and `UpdateParams`: what a client sends |
+| `internal/products/response.go` | `Response`, the public JSON, and `NewResponse` |
+| `internal/products/service.go` | `Service`: `List`, `Find`, `Create`, `Update`, `Delete`, on its table |
+| `internal/products/product.go` | `Product`: what is stored, and its business rules |
+| `database/migrations/<number>_create_products.sql` | Its table |
+| `tests/feature/products/products_test.go` | The tests that call its routes as a client does |
 
-It adds `productRoutes` to the list `v1Routes` in `routes/v1.go`, one line per domain. Run `orbel check` after it.
+It adds `products.Routes(app)` to the last version of `routes/api.go`. Then add the bounds of each field to `params.go`, a
+`UNIQUE` constraint to the migration where one is needed, and run `orbel check`.
 
-Design first: `orbel make api openapi.json` does the same for each `POST /v1/products` of an OpenAPI document in
-JSON, with the `validate` tags read from the schema of its body. A domain already in `internal/` is left as it is.
+Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain for
+each `POST /v1/products` in it, with the fields and the bounds of its body. A refused path comes with the rule that the
+code would not follow, such as a free `pattern`: write that domain with `make resource`, then add the rule by hand.
 
-- The interface layer calls the `Service`; the application, domain and infrastructure layers never import
-  `net/http` nor `orbel` (`depguard` refuses it).
-- Another domain reaches products through `*products.Service`, received in its constructor:
-  `orders.NewService(storage, catalog)`. It never imports a layer of products, nor reads the table `products`.
-- Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`; the `Service` of posts
+- The table of AGENTS.md, "Where code goes", says what each file may use: `orbel check` refuses the rest.
+- Another domain reaches the products through `*products.Service`, received in its constructor:
+  `orders.NewService(storage, products)`. It never reads the table `products`.
+- Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`, and the service of the posts
   lists those of a user with `s.table.Paginate(ctx, page, filter{UserID: userID})`.
-- A business rule lives in the `Service`, never in a handler: a handler reads the request, calls the `Service`
-  and answers its `Response`.
+- A business rule lives in the model or in the service, never in a handler: skill `orbel-data`.

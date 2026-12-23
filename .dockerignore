@@ -1,8 +1,8 @@
 .git
 **/.env*
 /api
+/orbel
 coverage.out
-storage/data/*.json
 storage/cache/*
-storage/uploads
-storage/database.sqlite*
+storage/uploads/*
+storage/*.sqlite*
