@@ -5,8 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-23
+
+The core moves to [v2.2.0](https://github.com/orbelhq/go-framework/releases/tag/v2.2.0).
+
 ### Changed
 
+- The limits no longer count what only declares: `AGENTS.md` says it, and `.golangci.yml` leaves the lines of a function to
+  the strict step of `orbel check`.
 - `examples/layered`: the port of the orders names its error, `domain.ErrNotFound`, which the adapter gives instead of the
   error of the table. An unknown order still answers `404`, whose detail no longer names the table.
 
@@ -297,7 +303,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.1.0...2.x
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.2.0...2.x
+[2.2.0]: https://github.com/orbelhq/go/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/orbelhq/go/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/orbelhq/go/compare/v1.1.0...v2.0.0
 [1.2.0]: https://github.com/orbelhq/go/compare/v1.1.1...v1.2.0
