@@ -3,8 +3,9 @@
 The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
 `.cursor/rules/project.mdc` only point here.
 
-This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework`, that only
-serves JSON. The framework itself never lives here. The project starts empty: `examples/` shows how a domain is written.
+This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework/v2`, that
+only serves JSON. The framework itself never lives here. The project starts empty: `examples/` shows how a domain is
+written.
 
 ## Verify
 
@@ -53,8 +54,9 @@ with the same arguments.
 | Lines of a function | 20 | golangci-lint `funlen` |
 | Nesting of blocks (`if`, `for`, `range`, `switch`, `select`), function literals included | 2 | strict step |
 | Parameters of a function or a constructor, beside the receiver and a leading `context.Context` | 3 | strict step |
-| Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name or a word of one | 0 | strict step |
+| Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name, whatever its case: `OrderItem` says its role | 0 | strict step |
 | Uses of a file of a domain against its role (see Where code goes) | 0 | strict step |
+| Go packages of the module out of `bootstrap/`, `bootstrap/middleware/`, `cmd/`, `database/`, `internal/` and `tests/` | 0 | strict step |
 | Linter directives (`//nolint`, `//lint:ignore`, `revive:disable`, the nosec marker of gosec) | 0 | strict step |
 | Exclusions or `disable` keys in `.golangci.yml`, or a limit other than those of this table | 0 | strict step |
 | Skipped tests (`t.Skip`, `t.Skipf`, `t.SkipNow`) | 0 | golangci-lint `forbidigo` |
@@ -93,9 +95,12 @@ each one keeps each concept.
 ## Where code goes
 
 `cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` sets what every domain shares: the
-middlewares and the limit of each client, one of your own in `bootstrap/middleware/`. `bootstrap/routes.go` lists the
-domains of each version, `app.Version(1, users.Routes(app))`, then the seeds. `database/migrations/` holds the tables, one
-`.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
+middlewares and the limit of each client, one of your own in `bootstrap/middleware/`, which uses no
+storage. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`, then the seeds.
+`database/migrations/` holds the tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
+
+There is no `config/` folder: a setting is a variable of `.env`, and what does not change with the server is code, in
+`bootstrap/app.go`.
 
 Each folder of `internal/` is a domain. It is flat, one package, with a file per role. `orbel make resource` writes it, and
 `orbel check` holds each file to its role:

@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `tests/unit/`, for the rules of a model without HTTP nor a database.
+
+### Changed
+
+- Requires the core at the commit whose `orbel check` refuses a Go package out of the folders of a project, such as
+  `config/`, and a middleware of `bootstrap/middleware/` that uses the storage.
+
 ## [2.0.0-rc.1] - 2026-12-23
 
 The next major version, 2.0. The [upgrade guide](https://github.com/orbelhq/go-framework/blob/main/UPGRADE.md) of the core
