@@ -21,7 +21,8 @@ adds the computed ones.
 A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, the route says `.Precondition()`, and
 the handler gives `orbel.Precondition(r, NewResponse)` to the service, then to `Update` or `Delete` of the table: `412`
 when `If-Match` names another version. `.RequirePrecondition()` answers `428` to a write without it. A model with a
-version of its own shows it with a method of the response, `ResourceVersion() string`. The handler then reads the version of
+version of its own shows it with a method of the response, `ResourceVersion() string`: the `200` of an action, such as
+`POST /orders/{id}/pay`, then has the new `ETag` too. The handler reads the version of
 the client with `orbel.IfMatchVersion[int](r)`, and the use case compares it and refuses with its own error, as
 `examples/layered` does.
 
