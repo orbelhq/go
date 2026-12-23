@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-23
+
 ### Added
 
 - `.ai/skills/orbel-response` and `.ai/skills/orbel-middleware`: what an endpoint returns, and what runs around the requests.
@@ -17,12 +19,21 @@ and the project uses [Semantic Versioning](https://semver.org/).
   The endpoints of the users are in `internal/users/interfaces/routes.go`. `routes/v1.go` and `routes/users.go` are gone.
 - The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
-- Requires the core at the commit that writes a new domain this way.
+- `.golangci.yml` is the copy of the rules of `orbel check` 1.2, which keep `problem` in the interface layer.
+- Requires the core 1.2.0.
+
+## [1.1.1] - 2026-12-23
 
 ### Fixed
 
 - A change of a user refuses an empty name and an empty email, as its creation does: `PATCH {"name": ""}` answers `422`,
   where it stored the empty text.
+  A project made before needs both: `go get github.com/orbelhq/go-framework@v1.1.1`, and
+  `min=1` in the rules of `Name` in `UpdateParams`.
+
+### Changed
+
+- Requires the core 1.1.1.
 
 ## [1.1.0] - 2026-12-22
 
@@ -234,7 +245,9 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v1.2.0...1.x
+[1.2.0]: https://github.com/orbelhq/go/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/orbelhq/go/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0

@@ -25,8 +25,10 @@ can run your API and add your own domains right away.
 You need Go 1.26.12 or later, Git, and the `orbel` command ([install it](https://github.com/orbelhq/cli)):
 
 ```bash
-orbel new my-api --lang=go
+git clone --branch=1.x https://github.com/orbelhq/go my-api
 cd my-api
+rm -rf .git && git init
+cp .env.example .env
 orbel serve        # or orbel up, with Docker
 ```
 
@@ -40,7 +42,7 @@ curl localhost:8000/v1/users/1
 ```
 
 Or open http://localhost:8000/docs to read and try every route. Without the `orbel` command, `go run ./cmd/orbel` takes
-the same arguments.
+the same arguments. `orbel new my-api --lang=go` starts a project of Orbel 2.
 
 ## Project Structure
 
@@ -80,9 +82,9 @@ endpoint](https://orbelhq.com/go/1.x/first-endpoint).
 
 ## Versions
 
-The skeleton shares its major and minor numbers with the core: the skeleton 1.0 requires the core v1.0. The default
-branch `1.x` holds the current version and `main` the next major one. See the
-[release policy](https://github.com/orbelhq/go-framework/blob/1.x/RELEASES.md).
+The skeleton shares its major and minor numbers with the core: the skeleton 1.2 requires the core v1.2. The branch
+`1.x` holds Orbel 1, which receives bug and security fixes for its support period, and the default branch `2.x` the
+current version. See the [release policy](https://github.com/orbelhq/go-framework/blob/1.x/RELEASES.md).
 
 ## Contributing
 
