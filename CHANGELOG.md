@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- `examples/layered`: the port of the orders names its error, `domain.ErrNotFound`, which the adapter gives instead of the
+  error of the table. An unknown order still answers `404`, whose detail no longer names the table.
+
 ## [2.1.0] - 2026-12-23
 
 The core moves to [v2.1.0](https://github.com/orbelhq/go-framework/releases/tag/v2.1.0).

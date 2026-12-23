@@ -102,9 +102,24 @@ func TestAPaidOrderIsNotCancelled(t *testing.T) {
 	}
 }
 
-func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
-	const unknown = "/v1/orders/0195f3a0-0000-7000-8000-000000000001"
+// unknown is the path of an order that nobody placed.
+const unknown = "/v1/orders/0195f3a0-0000-7000-8000-000000000001"
 
+func TestAnUnknownOrderIsMissingInTheWordsOfTheDomain(t *testing.T) {
+	api, _ := apiWithOrder(t)
+
+	for route, res := range map[string]*orbeltest.Response{
+		"show":   api.Get(unknown),
+		"pay":    api.Post(unknown+"/pay", nil, "If-Match", `"1"`),
+		"cancel": api.Post(unknown+"/cancel", nil, "If-Match", "*"),
+	} {
+		if res.Status != http.StatusNotFound || !strings.Contains(string(res.Body), `"detail":"no order has this id"`) {
+			t.Errorf("%s = %d %s, want 404 and why", route, res.Status, res.Body)
+		}
+	}
+}
+
+func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
 	api, path := apiWithOrder(t)
 
 	for expected, res := range map[int]*orbeltest.Response{
