@@ -22,5 +22,9 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
 | The page, `?page=2&per_page=20` | `r.Page()`, on a route that answers a `store.Page` |
 | The session, a header | `r.Session()`, `r.Header.Get("X-Client")` |
 
+A `POST` or a `PATCH` that must not run twice, such as a payment, says `.Idempotent()`: the client sends an
+`Idempotency-Key`, and the same key gets the same answer. Its writes go through `app.Storage()`, with the context of the
+request.
+
 A route without input takes `orbel.None`. What a handler returns is in the skill `orbel-response`. Never write to the
 response by hand.
