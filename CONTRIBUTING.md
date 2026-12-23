@@ -12,7 +12,7 @@ You need no access to the organization: work on your own fork.
 # 1. Fork orbelhq/go on GitHub, then:
 git clone https://github.com/<you>/go.git && cd go
 git remote add upstream https://github.com/orbelhq/go.git
-git switch -c fix/users-example upstream/1.x   # one branch per change, from the default branch
+git switch -c fix/users-example upstream/1.x   # one branch per change, from the branch of Orbel 1
 
 # 2. Install the git hooks once, work, then check
 make hooks
