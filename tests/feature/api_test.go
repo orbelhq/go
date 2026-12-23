@@ -55,7 +55,7 @@ func TestTheOpenAPIDocumentDescribesEveryRoute(t *testing.T) {
 }
 
 func TestEveryRouteBelongsToAVersion(t *testing.T) {
-	declared := slices.Collect(orbeltest.New(t, routes.API).App().Routes())
+	declared := slices.Collect(orbeltest.New(t, routes.API).App().Endpoints())
 
 	if slices.ContainsFunc(declared, func(route *orbel.Route) bool { return route.Version == 0 }) {
 		t.Errorf("routes = %v, want each of them in a version", declared)
