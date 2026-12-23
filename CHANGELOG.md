@@ -14,6 +14,7 @@ says how to move a project.
   CI checks both as projects.
 - `POST /v1/users/{id}/deactivate` in the first one, the example of a business rule: refused with `409` the second time.
 - The container applies the migrations before the API starts, and holds the command `orbel`.
+- `IDEMPOTENCY_LIFETIME` in `.env.example`: how long a route with `.Idempotent()` keeps its answer.
 - `APP_VERSION`, `DATABASE_MAX_CONNECTIONS`, `CACHE_PATH` and `UPLOAD_PATH` in `.env.example`, whose settings have the
   order and the words of the other languages of Orbel.
 

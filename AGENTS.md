@@ -37,6 +37,7 @@ could not run is reported as not run, with its cause, never as passed.
 | Install the skills for the coding agents | `orbel ai install` |
 | MCP server for the coding agents (in `.mcp.json`) | `orbel mcp` |
 | Empty the cache | `orbel cache clear` |
+| Delete the expired entries of the cache and idempotency keys, for cron | `orbel cache prune` |
 | Build a single binary | `go build -o api ./cmd/api` |
 
 `orbel` is the global command ([install it](https://github.com/orbelhq/cli)); without it, run `go run ./cmd/orbel`
