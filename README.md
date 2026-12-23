@@ -62,6 +62,20 @@ the same arguments.
 | `.env.example` | Configuration |
 | `AGENTS.md`, `.ai/skills/` | Conventions and step-by-step recipes for you and your coding agent |
 
+## Adding a Resource
+
+```bash
+orbel make resource Product name:string price:number
+orbel migrate
+```
+
+This writes the domain `internal/products/`, its migration and its tests, and adds `products.Routes(app)` to the last version
+of `routes/api.go`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+
+When the API is designed first, `orbel make api openapi.json` writes the same domain for each `POST /v1/products` of its
+OpenAPI document, with the fields of its JSON body. It leaves the domains that exist alone, and says what it could not
+write, and why.
+
 ## Commands
 
 | Command | What it does |
@@ -74,8 +88,7 @@ the same arguments.
 | `orbel check` | Run the checks and the tests |
 | `orbel ai install` | Copy the skills of `.ai/skills` for your coding agent |
 
-`orbel list` shows every command, and `--json` gives any of them an output that a program reads. A field is a `string`,
-`email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+`orbel list` shows every command, and `--json` gives any of them an output that a program reads.
 
 ## The Database
 
@@ -96,7 +109,10 @@ The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, 
 ## Before Going Online
 
 The routes of `internal/users/routes.go` are an example, open to anyone: protect those that change data with
-`RequireSession()`, or remove them. Keep `APP_DEBUG=false` on a server.
+`RequireSession()`, or remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep
+`APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as `routes/api.go` says.
+Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
+while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer.
 
 ## Documentation
 
