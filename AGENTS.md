@@ -148,6 +148,8 @@ move to the layers when the rules ask for it. `orbel check` holds them too:
   answers 412 before the handler. `.RequirePrecondition()` answers 428 to a write without `If-Match`. In layers,
   the handler reads the version with `orbel.IfMatchVersion[int](r)` and the use case compares it. When an `If-Match` comes
   and the handler of such a route compares nothing, the answer is a logged 500: test each one with an old `If-Match`.
+- `.Idempotent()`, experimental, runs a `POST` or a `PATCH` once per `Idempotency-Key`: use it where a request sent twice would
+  cost, such as an order. `orbel make migration idempotency` writes its table: skill `orbel-endpoint`.
 - A business rule is a method of the model, `func (u *User) Deactivate() error`, which returns
   `domain.Refused("The user is already deactivated.")`: 409. The service applies it with `table.Change(ctx, id, rule)`, which
   reads, decides and writes in one step: use it whenever a change depends on what is stored.

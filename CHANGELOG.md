@@ -11,7 +11,7 @@ says how to move a project.
 ### Added
 
 - `examples/flat`, the users, a file per role, and `examples/layered`, the orders, whose rules import nothing of Orbel. The
-  CI checks both as projects.
+  CI checks both as projects. An order is placed once per `Idempotency-Key`.
 - `POST /v1/users/{id}/deactivate` in the first one, the example of a business rule: refused with `409` the second time.
 - The container applies the migrations before the API starts, and holds the command `orbel`.
 - `examples/layered` gives its errors a status with `orbel.ProblemOf` and `orbel.ProblemIs`, and compares the version of
