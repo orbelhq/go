@@ -82,6 +82,19 @@ func TestAnInvalidUserIsRejectedWith422(t *testing.T) {
 	})
 }
 
+func TestAnEmptyTextIsRefusedInAChange(t *testing.T) {
+	api, _ := withAda(t)
+	empty := ""
+	res := api.Patch("/v1/users/1", application.UpdateParams{Email: &empty, Name: &empty})
+
+	want(t, "PATCH of an empty email and name", []any{res.Status, errorsOf(res)}, []any{
+		http.StatusUnprocessableEntity, map[string][]string{
+			"email": {"The email field must be a valid email address."},
+			"name":  {"The name field must be at least 1 characters."},
+		},
+	})
+}
+
 func TestALongEmailIsRejected(t *testing.T) {
 	api, _ := withAda(t)
 	long := application.CreateParams{Email: strings.Repeat("a", 250) + "@example.com", Name: "Ada"}

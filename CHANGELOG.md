@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-23
+
+### Fixed
+
+- A change of a user refuses an empty name and an empty email, as its creation does: `PATCH {"name": ""}` answers `422`,
+  where it stored the empty text.
+  A project made before needs both: `go get github.com/orbelhq/go-framework@v1.1.1`, and
+  `min=1` in the rules of `Name` in `UpdateParams`.
+
+### Changed
+
+- Requires the core 1.1.1.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
@@ -215,7 +228,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/orbelhq/go/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0

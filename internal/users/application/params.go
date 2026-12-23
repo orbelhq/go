@@ -15,5 +15,5 @@ type CreateParams struct {
 // UpdateParams is the body of PATCH /v1/users/1: only the fields sent change.
 type UpdateParams struct {
 	Email *string `json:"email,omitempty" validate:"email,max=254,unique=users"`
-	Name  *string `json:"name,omitempty" validate:"max=80"`
+	Name  *string `json:"name,omitempty" validate:"min=1,max=80"`
 }
