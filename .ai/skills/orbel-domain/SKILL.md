@@ -42,7 +42,7 @@ code would not follow, such as a free `pattern`: write that domain with `make re
 
 When the rules of a domain weigh more than its storage, write it in layers: AGENTS.md says what each one holds, and
 `examples/layered/` shows the orders. In a project without the examples, they are at
-https://github.com/orbelhq/go/tree/main/examples/layered.
+https://github.com/orbelhq/go/tree/2.x/examples/layered.
 
 1. `domain/`: the entity and its rules, its errors, and the port of its storage, an interface. It imports only what
    computes in the standard library, such as `errors`, `time` or `crypto/rand`, and has no `json` tag: the response and

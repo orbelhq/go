@@ -143,7 +143,8 @@ The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, 
 
 1. Install the driver, `go get github.com/jackc/pgx/v5` or `go get github.com/go-sql-driver/mysql`.
 2. Import it in `bootstrap/app.go`, in place of that of SQLite: `_ "github.com/jackc/pgx/v5/stdlib"` or
-   `_ "github.com/go-sql-driver/mysql"`.
+   `_ "github.com/go-sql-driver/mysql"`. Then run
+   `go mod tidy` and `gofmt -w bootstrap/app.go`, which sorts the imports.
 3. Set `DATABASE_URL` in `.env`, and write the migrations in its SQL.
 4. Create a database for the tests, on the same server and with the name of yours followed by `_test`: `app_test` beside
    `app`. Each test erases it.
@@ -166,16 +167,16 @@ that of your metrics: guard it, as anyone reaches it.
 
 ## Documentation
 
-The guide of 1.x is on [orbelhq.com](https://orbelhq.com/go/1.x/installation): start with [your first
-endpoint](https://orbelhq.com/go/1.x/first-endpoint). The
-[upgrade guide](https://github.com/orbelhq/go-framework/blob/main/UPGRADE.md) says what 2.0 writes another way, and the skills
+The guide is on [orbelhq.com](https://orbelhq.com/go/2.x/installation): start with [your first
+endpoint](https://orbelhq.com/go/2.x/first-endpoint). The
+[upgrade guide](https://github.com/orbelhq/go-framework/blob/2.x/UPGRADE.md) says how to move a project of 1.x, and the skills
 of [`.ai/skills/`](.ai/skills) explain each task.
 
 ## Versions
 
-The skeleton shares its major and minor numbers with the core: the skeleton 1.0 requires the core v1.0. The default
-branch `1.x` holds the current version and `main` the next major one. See the
-[release policy](https://github.com/orbelhq/go-framework/blob/1.x/RELEASES.md).
+The skeleton shares its major and minor numbers with the core: the skeleton 2.0 requires the core v2.0. The default
+branch `2.x` holds the current version and `main` the next major one. See the
+[release policy](https://github.com/orbelhq/go-framework/blob/2.x/RELEASES.md).
 
 ## Contributing
 
