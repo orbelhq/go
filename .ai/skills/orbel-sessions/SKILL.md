@@ -15,7 +15,7 @@ func (h *Handler) Create(r *orbel.Request, in Credentials) (orbel.Response[Sessi
 		return orbel.Response[SessionResponse]{}, err
 	}
 
-	session, err := h.sessions.Start(r.Context(), SignedIn{AccountID: account.ID, Name: account.Name})
+	session, err := h.sessions.Start(r.Context(), strconv.FormatInt(account.ID, 10), SignedIn{Name: account.Name})
 	if err != nil {
 		return orbel.Response[SessionResponse]{}, err
 	}
@@ -31,10 +31,15 @@ func (h *Handler) Create(r *orbel.Request, in Credentials) (orbel.Response[Sessi
 
 - Check the credentials against a stored hash, never a password in clear: `bcrypt.CompareHashAndPassword` of
   `golang.org/x/crypto/bcrypt`. A wrong email and a wrong password answer the same `401`, with the same message.
-- What a session holds, `SignedIn`, is a struct of its own: an id and a name, never the account nor its hash.
+- A session names its account, by a text that never changes, such as its id: `r.Session().Account()` gives it back.
+- What else it holds, `SignedIn`, is a struct of its own: a name or a role, never the whole account nor its hash.
 - `.RequireSession()` on a route or a group answers `401` without `Authorization: Bearer <token>`; the handler reads the
   session with `r.Session().Decode(&signedIn)`. Logout: `h.sessions.End(r.Context(), r.Session())`.
-- Tokens are opaque; only their SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds.
+- `h.sessions.EndAll(ctx, account)` ends every session of an account: call it when its password changes, or when it is
+  closed. `h.sessions.Rotate(ctx, session)` gives a new token when the rights of the account change.
+- Tokens are opaque; only their SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds. Several machines share them
+  through the database: `app.SessionStore(orbel.NewDatabaseSessions(app))` in `routes/api.go`. The documentation of
+  `DatabaseSessions` gives the migration of its table, and a task of every day calls its `DeleteExpired`.
 - For a browser, `SESSION_COOKIE=true`: answer with `.WithCookie(h.sessions.Cookie(session))` on the
   `orbel.Response` and return `session.CSRFToken()`; the browser sends it in `X-CSRF-Token` on every `POST`, `PUT`,
   `PATCH` and `DELETE`. Remove it on logout with `.WithCookie(h.sessions.ExpiredCookie())`.

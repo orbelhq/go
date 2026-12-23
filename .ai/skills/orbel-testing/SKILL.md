@@ -18,8 +18,9 @@ func TestAMissingFieldIsRefusedByName(t *testing.T) {
 }
 ```
 
-- `orbeltest.New(t, routes.API)` gives each test an API of its own: a SQLite database whose tables the migrations just
-  created, an empty cache and empty uploads. It calls the API without a server: `Get`, `Post`, `Put`, `Patch`, `Delete`.
+- `orbeltest.New(t, routes.API)` gives each test an API of its own: a database whose tables the migrations just
+  created, an empty cache and empty uploads. With SQLite, this database is a file of the test. On PostgreSQL or MySQL, it is
+  `app_test` beside the `app` of `DATABASE_URL`: create it once. Its tests then follow each other, without `t.Parallel`. It calls the API without a server: `Get`, `Post`, `Put`, `Patch`, `Delete`.
 - A body is any value marshalled to JSON: the params of the domain, or a `json.RawMessage` to send exactly that text.
 - `res.Decode(&created)` reads the JSON of the answer into a struct, `struct{ Body products.Response `json:"data"` }`.
 - A function changes the settings: `orbeltest.New(t, routes.API, func(cfg *orbel.Config) { cfg.Debug = true })`.

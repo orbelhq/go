@@ -40,7 +40,8 @@ client may clear is a `nullable.Value[string]` tagged `json:"seat,omitzero"`: `{
 ## Uploads
 
 A route whose input has a `*multipart.FileHeader` field takes `multipart/form-data`; any other route answers
-415 to it. The handler stores the file with `app.Upload(in.Avatar, "avatars")`, the method `app.Upload` given to
-its constructor: it keeps a random name in `storage/uploads/avatars` and returns
+415 to it. The handler stores the file with `h.uploads.Store(in.Avatar, "avatars")`, where `h.uploads` is the
+`app.Uploads()` given to its constructor: it keeps a random name in `storage/uploads/avatars` and returns
 `uploads/avatars/9f2c1ab3e4d5f607.png`, to save in the model. The file keeps its extension only when its content
-or a safe name tells its type.
+or a safe name tells its type. `Locate(path)` gives the file on the disk, false for a path that `Store` did not give, and
+`Delete(path)` removes it.

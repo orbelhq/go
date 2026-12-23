@@ -96,9 +96,10 @@ The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, 
 
 1. Install the driver, `go get github.com/jackc/pgx/v5` or `go get github.com/go-sql-driver/mysql`.
 2. Import it in `routes/api.go`, in place of that of SQLite: `_ "github.com/jackc/pgx/v5/stdlib"` or
-   `_ "github.com/go-sql-driver/mysql"`. The tests run on SQLite, whose driver they then import themselves:
-   they cannot apply a migration that only another database reads yet.
+   `_ "github.com/go-sql-driver/mysql"`.
 3. Set `DATABASE_URL` in `.env`, and write the migrations in its SQL.
+4. Create a database for the tests, on the same server and with the name of yours followed by `_test`: `app_test` beside
+   `app`. Each test erases it.
 
 | Database | The column `id` |
 | --- | --- |
