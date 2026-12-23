@@ -24,8 +24,8 @@ could not run is reported as not run, with its cause, never as passed.
 | Serve the API on http://localhost:8000 | `orbel serve` |
 | List the routes | `orbel routes` |
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
-| Write the OpenAPI 3.1 document | `orbel openapi -output=openapi.json` |
-| Add a domain (façade, four layers, routes, test) | `orbel make resource Product name:string price:float` |
+| Write the OpenAPI 3.1 document | `orbel openapi --output=openapi.json` |
+| Add a domain (a file per role, its migration, its tests) | `orbel make resource Product name:string price:number` |
 | Create the domains of an OpenAPI document (design first) | `orbel make api openapi.json` |
 | Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate status` lists them) |
 | Write the next migration | `orbel make migration create_posts` |
@@ -45,17 +45,16 @@ with the same arguments.
 
 | Rule | Limit | Checked by |
 | --- | --- | --- |
-| Cyclomatic complexity of a function | 3 | golangci-lint `cyclop` |
-| Statements in a function | 8 | golangci-lint `funlen` |
+| Cyclomatic complexity of a function | 5 | golangci-lint `cyclop` |
+| Statements in a function | 12 | golangci-lint `funlen` |
 | Lines of a function | 20 | golangci-lint `funlen` |
-| Nesting of blocks (`if`, `for`, `range`, `switch`, `select`), function literals included | 1 | strict step |
-| Parameters of a constructor (`New`, `NewX`, `newX`) | 2 | strict step |
+| Nesting of blocks (`if`, `for`, `range`, `switch`, `select`), function literals included | 2 | strict step |
+| Parameters of a function or a constructor, beside the receiver and a leading `context.Context` | 3 | strict step |
 | Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name or a word of one | 0 | strict step |
+| Uses of a file of a domain against its role (see Where code goes) | 0 | strict step |
 | Linter directives (`//nolint`, `//lint:ignore`, `revive:disable`, the nosec marker of gosec) | 0 | strict step |
 | Exclusions or `disable` keys in `.golangci.yml`, or a limit other than those of this table | 0 | strict step |
 | Skipped tests (`t.Skip`, `t.Skipf`, `t.SkipNow`) | 0 | golangci-lint `forbidigo` |
-| HTTP (`net/http`, the package `orbel`) in the application layer `internal/<domain>` | 0 | golangci-lint `depguard` |
-| Parameters of any function, plus a leading `context.Context` | 4 | golangci-lint `revive` |
 | Lines of a file / characters of a line | 300 / 120 | golangci-lint `revive`, `lll` |
 | Tokens of a duplicated block | 150 | golangci-lint `dupl` |
 
@@ -74,8 +73,6 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 - Keep dead code, an unreachable branch, an unused export or commented-out code.
 - Add a speculative abstraction, a factory, an empty layer, an interface with one implementation, or a feature that
   the task did not ask for.
-- Import a domain from another domain other than through its façade (`internal/users/users.go`), or a layer of a
-  domain from anywhere but its own domain and its façade.
 
 ## Parity
 
@@ -91,35 +88,48 @@ each one keeps each concept.
 
 ## Where code goes
 
-Each domain is a façade and four layers; other code reaches it through its façade only. `orbel make resource`
-writes this layout.
+`cmd/api` starts the process and `cmd/orbel` the command `orbel`. `routes/api.go` is the only file of routes: the
+middlewares, one line per domain in each version, and the seeds. `database/migrations/` holds the tables, one `.sql` file
+per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
-| Layer | Package | Holds |
+Each domain is a flat package, `internal/<domain>/`, with a file per role. `orbel make resource` writes it, and
+`orbel check` holds each file to its role:
+
+| File | Holds | Never uses |
 | --- | --- | --- |
-| Contract | `routes/` | `api.go` (middlewares, versions, seeds), `v1.go` (one line per domain in `v1Routes`), `users.go` (one line per route) |
-| Façade | `internal/users` | `users.go`: `NewHandler`, `NewService`, `Seed`, and the names other code uses (`User`, `Response`, `Example`) |
-| Interface | `internal/users/interfaces` | `Handler` (typed handlers), `Response` (the public JSON), `Example`, the HTTP tests |
-| Application | `internal/users/application` | `CreateParams`/`UpdateParams`/`ListParams`, `Service` (the use cases), `Seed` |
-| Domain | `internal/users/domain` | `User`, the model; it uses no other layer |
-| Infrastructure | `internal/users/infrastructure` | `NewTable`, the table of users |
+| `routes.go` | `Routes`: its endpoints | HTTP, SQL |
+| `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | SQL |
+| `params.go` | What a client sends: a struct per route, its rules in tags | HTTP, the storage, any other role |
+| `response.go` | `Response`, the public JSON | HTTP, SQL, the service |
+| `service.go` | `Service`, the use cases on its table, which every other domain goes through | HTTP, the response |
+| `<model>.go` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
-- The interface layer calls the application layer, never the reverse; the application, domain and infrastructure
-  layers know nothing of HTTP (`depguard` refuses it).
-- Another domain uses users through `*users.Service`, received in its constructor: `orders.NewService(storage,
-  customers)`. It never imports a layer of users, nor reads their table.
-- Dependencies are explicit: `users.NewHandler(app.Storage())` in `routes/users.go`.
-- Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`, before the
-  first request: `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
-- A new version is a new file, `routes/v2.go`, declared in `routes/api.go` with `app.Version(2, V2)`.
+- Another domain is reached through its `*Service`, received in a constructor, and its model:
+  `orders.NewService(storage, products)`. It never reads the table of another domain. A seed does the same.
+- A domain may add a file for a role of its own, such as the client of another API: `internal/orders/payments.go`.
+  Nothing is written in advance: no empty file, second model, interface with one implementation or event without a need.
+- Dependencies are explicit: `NewHandler(NewService(app.Storage()))` in `Routes`.
+- Every test is in `tests/feature/`: `api_test.go`, the API as a whole, and a package per domain, `users/`, which calls the
+  API as a client does. `dupl` compares the files of one package, and two domains with the same fields have like tests.
+- Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`:
+  `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
 
 ## Code
 
-- A handler is `func (h *Handler) Update(r *orbel.Request, params application.UpdateParams) (Response, error)`: the
-  second argument is the validated input (`orbel.None` for none), the result goes in `{"data": ...}`. A `store.Page[T]`
-  answers a page with `meta`, `orbel.None` answers 204, `orbel.Created(r.Location(id), body)` answers 201.
-- Read the path with `r.ID()` (or `r.Int("user_id")`, `r.PathValue("slug")`), the page with `r.Page()`.
-- An unknown id answers 404 by itself; return `problem.New(409, "...")` for another error: errors render as RFC
-  9457 problem details. Never write to the `http.ResponseWriter` by hand.
+- A route is a value of the list of `routes.go`: `orbel.Get("/users/{id:int}", handler.Show).Summary("Show a user")`.
+  `{id:int}` is an integer, `{key:uuid}` a UUID and `{slug}` a text. `orbel.Group("/admin").RequireSession().Routes(...)`
+  shares what several routes have in common.
+- A handler is `func (h *Handler) Update(r *orbel.Request, in UpdateParams) (Response, error)`. Its input is validated, each
+  field read from where its tag says: `path:"id"`, `query:"sort"` or `json:"email"`; `orbel.None` for no input. Its
+  output goes in `{"data": ...}`: a `store.Page[T]` answers a page with `meta`, `orbel.None` answers 204,
+  `orbel.Created[T]{Body: body}` answers 201 with its location.
+- A handler that changes a resource gives `orbel.Precondition(r, NewResponse)` to the service, which gives it to the
+  table: a client that read another version gets 412.
+- A business rule is a method of the model, `func (u *User) Deactivate() error`, which returns
+  `domain.Refused("The user is already deactivated.")`: 409. The service applies it with `table.Change(ctx, id, rule)`, which
+  reads, decides and writes in one step: use it whenever a change depends on what is stored.
+- An unknown id answers 404 and a taken unique value 422 by themselves. A handler may return `problem.New(403, "...")` for
+  a refusal of HTTP. Errors render as RFC 9457 problem details: never write to the `http.ResponseWriter` by hand.
 - Handlers return a `Response`, never the model: the response is the public JSON contract.
 - `UpdateParams` uses pointers with `omitempty`, or `nullable.Value[T]` with `omitzero` for a field that may be
   set to `null`: only the fields sent change.
@@ -129,7 +139,7 @@ writes this layout.
   SQL goes through placeholders; a secret never reaches a log or a response.
 - Log with `app.Config().Logger`, a `*slog.Logger` that the constructor of the service receives, and the context of
   the request: `s.log.InfoContext(ctx, "order created", slog.Int("id", order.ID))`. Lines go to the standard error
-  (`orbel logs -f api`). Every error of 500 or more is logged by itself: return it, wrapped with what failed. Never
+  (`orbel logs`). Every error of 500 or more is logged by itself: return it, wrapped with what failed. Never
   log a password, a token or whole params.
 - Big O: paginate every list; never query inside a loop (`Table.FindMany` reads the rows of many ids at once).
 
@@ -137,7 +147,7 @@ writes this layout.
 
 Read the skill of the task, in `.ai/skills/` (copied to `.claude/skills/` and `.agents/skills/` by
 `orbel ai install`): `orbel-domain`, `orbel-endpoint`, `orbel-validation`, `orbel-data`, `orbel-testing`,
-`orbel-sessions`, `orbel-mcp`, `orbel-versioning`.
+`orbel-response`, `orbel-middleware`, `orbel-sessions`, `orbel-mcp`, `orbel-versioning`.
 
 ## Security
 
@@ -160,7 +170,7 @@ Read the skill of the task, in `.ai/skills/` (copied to `.claude/skills/` and `.
 
 ## Before you hand back
 
-1. Reread your diff: over-engineering, dead code, useless comments, vague names, a layer crossed.
+1. Reread your diff: over-engineering, dead code, useless comments, vague names, a role that does the work of another.
 2. Check the parity (in the skeleton itself): a change of a folder, a concept or a behaviour matches the other
    skeletons and their table, or a named idiom explains the difference.
 3. Run `make check` and read its whole output.

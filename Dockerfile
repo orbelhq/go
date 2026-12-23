@@ -4,12 +4,12 @@ WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
-RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /api ./cmd/api
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /bin/ ./cmd/api ./cmd/orbel
 
 # Images pinned by digest; Dependabot moves the pins forward.
 FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
 WORKDIR /app
-COPY --from=build /api /app/api
+COPY --from=build /bin/api /bin/orbel /app/
 COPY --chown=nonroot:nonroot storage /app/storage
 COPY database /app/database
 # Listen on every interface of the container: the port is published on 127.0.0.1 of the host only.

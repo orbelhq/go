@@ -5,6 +5,40 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+The next major version, 2.0. The [upgrade guide](https://github.com/orbelhq/go-framework/blob/main/UPGRADE.md) of the core
+says how to move a project.
+
+### Added
+
+- `POST /v1/users/{id}/deactivate`, the example of a business rule: refused with `409` the second time.
+- The container applies the migrations before the API starts, and holds the command `orbel`.
+- `DATABASE_MAX_CONNECTIONS`, `CACHE_PATH` and `UPLOAD_PATH` in `.env.example`.
+
+### Changed
+
+- **Breaking:** a domain is a flat package, `internal/users/`, with a file per role: `routes.go`, `handler.go`, `params.go`,
+  `response.go`, `service.go` and the model. The façade and the four layers are gone.
+- **Breaking:** `routes/api.go` declares the API, `func API(app *orbel.App)`.
+- **Breaking:** the users are in SQLite, `storage/database.sqlite`: run `orbel migrate` first. `STORAGE_DRIVER` is gone.
+- The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
+- Requires the core 2.0, `github.com/orbelhq/go-framework/v2`.
+
+## [1.2.0] - not released yet
+
+### Added
+
+- `.ai/skills/orbel-response` and `.ai/skills/orbel-middleware`: what an endpoint returns, and what runs around the requests.
+
+### Changed
+
+- Every test is in `tests/feature/`: `api_test.go` for the API as a whole, and a folder per domain, `users/`, whose tests
+  use the names of the façade, `users.CreateParams` and `users.Response`.
+- `routes/api.go` is the only file of routes: a list for each version, `v1`, with one line per domain, `users.Routes`.
+  The endpoints of the users are in `internal/users/interfaces/routes.go`. `routes/v1.go` and `routes/users.go` are gone.
+- The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
+- The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
+- Requires the core at the commit that writes a new domain this way.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
