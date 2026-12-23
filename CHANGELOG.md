@@ -40,7 +40,7 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires the core 2.0.0, `github.com/orbelhq/go-framework/v2`, whose `orbel check` refuses a Go package out of the
   folders of a project, such as `config/`, and a middleware of `bootstrap/middleware/` that uses the storage.
 
-## [1.2.0] - not released yet
+## [1.2.0] - 2026-12-23
 
 ### Added
 
@@ -54,7 +54,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
   The endpoints of the users are in `internal/users/interfaces/routes.go`. `routes/v1.go` and `routes/users.go` are gone.
 - The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
-- Requires the core at the commit that writes a new domain this way.
+- `.golangci.yml` is the copy of the rules of `orbel check` 1.2, which keep `problem` in the interface layer.
+- Requires the core 1.2.0.
 
 ## [1.1.1] - 2026-12-23
 
@@ -279,8 +280,9 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.0.0...2.x
 [2.0.0]: https://github.com/orbelhq/go/compare/v1.1.0...v2.0.0
+[1.2.0]: https://github.com/orbelhq/go/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/orbelhq/go/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
