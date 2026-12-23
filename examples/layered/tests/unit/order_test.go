@@ -1,6 +1,7 @@
 package unit_test
 
 import (
+	"errors"
 	"testing"
 
 	"app/internal/orders/domain"
@@ -38,5 +39,15 @@ func TestAClosedOrderChangesNoMore(t *testing.T) {
 
 	if err := order.Pay(); err == nil || err.Error() != "The order is already cancelled." || order.Version != 2 {
 		t.Errorf("Pay = %v, %+v, want a refusal and the version 2", err, order)
+	}
+}
+
+func TestAnOrderIsExpectedInTheVersionThatWasSeen(t *testing.T) {
+	order := placed()
+
+	for seen, isStale := range map[*int]bool{nil: false, new(1): false, new(2): true} {
+		if err := order.Expect(seen); errors.Is(err, domain.ErrStale) != isStale {
+			t.Errorf("Expect(%v) = %v on the version 1, want stale: %v", seen, err, isStale)
+		}
 	}
 }

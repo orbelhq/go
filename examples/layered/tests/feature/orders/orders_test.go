@@ -44,8 +44,9 @@ func TestAnOrderIsPaidOnTheVersionThatTheClientRead(t *testing.T) {
 		t.Errorf("pay = %d %s, want 200, paid", paid.Status, paid.Body)
 	}
 
-	if late.Status != http.StatusPreconditionFailed {
-		t.Errorf("cancel on an old version = %d, want 412", late.Status)
+	const reason = `"detail":"the order has changed since you read it"`
+	if late.Status != http.StatusPreconditionFailed || !strings.Contains(string(late.Body), reason) {
+		t.Errorf("cancel on an old version = %d %s, want 412 and why", late.Status, late.Body)
 	}
 }
 
@@ -74,9 +75,11 @@ func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
 	for expected, res := range map[int]*orbeltest.Response{
 		http.StatusPreconditionRequired: api.Post(path+"/pay", nil),
 		http.StatusNotFound:             api.Post(unknown+"/pay", nil, "If-Match", `"1"`),
+		http.StatusPreconditionFailed:   api.Post(path+"/cancel", nil, "If-Match", `"none"`),
+		http.StatusOK:                   api.Post(path+"/pay", nil, "If-Match", "*"),
 	} {
 		if res.Status != expected {
-			t.Errorf("pay = %d %s, want %d", res.Status, res.Body, expected)
+			t.Errorf("the answer = %d %s, want %d", res.Status, res.Body, expected)
 		}
 	}
 }

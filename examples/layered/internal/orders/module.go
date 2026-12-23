@@ -14,7 +14,10 @@ import (
 func Module(app *orbel.App) orbel.Routes {
 	orders := infrastructure.NewSQLOrders(app.Storage())
 
-	app.Problems(orbel.ProblemOf[*domain.ClosedError](409).WithType("", "The order is closed"))
+	app.Problems(
+		orbel.ProblemOf[*domain.ClosedError](409).WithType("", "The order is closed"),
+		orbel.ProblemIs(domain.ErrStale, 412).WithType("", "The order has changed"),
+	)
 
 	return http.Routes(http.UseCases{
 		Place:  application.NewPlaceOrder(orders),

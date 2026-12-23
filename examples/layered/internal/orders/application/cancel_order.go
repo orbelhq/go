@@ -2,6 +2,7 @@ package application
 
 import (
 	"context"
+	"fmt"
 
 	"app/internal/orders/domain"
 )
@@ -16,11 +17,11 @@ func NewCancelOrder(orders domain.Orders) *CancelOrder {
 	return &CancelOrder{orders: orders}
 }
 
-// Run cancels the order, once check accepts the version of it that is stored.
-func (c *CancelOrder) Run(ctx context.Context, id string, check func(version int) error) (domain.Order, error) {
+// Run cancels the order, unless it is no longer in the version that the client saw.
+func (c *CancelOrder) Run(ctx context.Context, id string, seen *int) (domain.Order, error) {
 	return c.orders.Change(ctx, id, func(order *domain.Order) error {
-		if err := check(order.Version); err != nil {
-			return err
+		if err := order.Expect(seen); err != nil {
+			return fmt.Errorf("cancel the order %s: %w", id, err)
 		}
 
 		return order.Cancel()

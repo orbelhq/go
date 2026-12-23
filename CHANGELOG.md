@@ -14,6 +14,11 @@ says how to move a project.
   CI checks both as projects.
 - `POST /v1/users/{id}/deactivate` in the first one, the example of a business rule: refused with `409` the second time.
 - The container applies the migrations before the API starts, and holds the command `orbel`.
+- `examples/layered` gives its errors a status with `orbel.ProblemOf` and `orbel.ProblemIs`, and compares the version of
+  `If-Match` in its use cases. Its domain has no `json` tag: the API and the table each have their own form of a line.
+- The guide says how a domain in layers refuses, how a client names the version that it read, and how a route answers a request
+  sent twice: `orbel make migration idempotency` writes its table.
+- `READ_HEADER_TIMEOUT`, `READ_TIMEOUT`, `WRITE_TIMEOUT`, `IDLE_TIMEOUT` and `SHUTDOWN_TIMEOUT` in `.env.example`.
 - `IDEMPOTENCY_LIFETIME` in `.env.example`: how long a route with `.Idempotent()` keeps its answer.
 - `APP_VERSION`, `DATABASE_MAX_CONNECTIONS`, `CACHE_PATH` and `UPLOAD_PATH` in `.env.example`, whose settings have the
   order and the words of the other languages of Orbel.
@@ -27,7 +32,8 @@ says how to move a project.
   `bootstrap/routes.go` lists the domains of each version. `routes/` is gone.
 - **Breaking:** the users are in SQLite, `storage/database.sqlite`: run `orbel migrate` first. `STORAGE_DRIVER` is gone.
 - The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
-- A change of a user refuses an empty name, as its creation does.
+- A change of a user refuses an empty name and an empty email, as its creation does.
+- The tests of the API take a route without a version, such as a webhook mounted with `app.Routes`.
 - Requires the core 2.0, `github.com/orbelhq/go-framework/v2`.
 
 ## [1.2.0] - not released yet
