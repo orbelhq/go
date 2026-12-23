@@ -1,4 +1,4 @@
-// Package seeds fills the tables for development: a file per domain. orbel db seed runs those of routes/api.go.
+// Package seeds fills the tables for development: a file per domain. orbel db seed runs those of bootstrap/routes.go.
 package seeds
 
 import (

@@ -38,7 +38,7 @@ func (h *Handler) Create(r *orbel.Request, in Credentials) (orbel.Response[Sessi
 - `h.sessions.EndAll(ctx, account)` ends every session of an account: call it when its password changes, or when it is
   closed. `h.sessions.Rotate(ctx, session)` gives a new token when the rights of the account change.
 - Tokens are opaque; only their SHA-256 is stored, in the cache, for `SESSION_LIFETIME` seconds. Several machines share them
-  through the database: `app.SessionStore(orbel.NewDatabaseSessions(app))` in `routes/api.go`. The documentation of
+  through the database: `app.SessionStore(orbel.NewDatabaseSessions(app))` in `bootstrap/app.go`. The documentation of
   `DatabaseSessions` gives the migration of its table, and a task of every day calls its `DeleteExpired`.
 - For a browser, `SESSION_COOKIE=true`: answer with `.WithCookie(h.sessions.Cookie(session))` on the
   `orbel.Response` and return `session.CSRFToken()`; the browser sends it in `X-CSRF-Token` on every `POST`, `PUT`,

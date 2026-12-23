@@ -16,9 +16,9 @@
 ## About Orbel
 
 This is the starting point of a new API with [Orbel for Go](https://github.com/orbelhq/go-framework), an open source
-framework for JSON APIs that are built to run in production. Your code is organised by business domain: the example
-domain, `users`, shows the shape of one, a folder with a file per role. HTTP tests and a Docker setup come with it, so
-you can run your API and add your own domains right away.
+framework for JSON APIs that are built to run in production. Your code is organised by business domain. It
+starts empty, with its tests and a Docker setup: `orbel make resource` writes your first domain, and
+[`examples/`](examples) shows two.
 
 ## Getting Started
 
@@ -27,6 +27,7 @@ You need Go 1.26.12 or later, Git, and the `orbel` command ([install it](https:/
 ```bash
 orbel new my-api --lang=go
 cd my-api
+orbel make resource Product name:string price:number
 orbel migrate      # the tables, in SQLite
 orbel serve        # or orbel up, with Docker, which does both
 ```
@@ -34,10 +35,9 @@ orbel serve        # or orbel up, with Docker, which does both
 Your API answers on http://localhost:8000. Try it:
 
 ```bash
-curl -X POST localhost:8000/v1/users -H 'Content-Type: application/json' \
-     -d '{"email": "ada@example.com", "name": "Ada"}'
+curl localhost:8000/v1/products -H 'Content-Type: application/json' -d '{"name": "Lamp", "price": 35.5}'
 
-curl localhost:8000/v1/users/1
+curl localhost:8000/v1/products/1
 ```
 
 Or open http://localhost:8000/docs to read and try every route. Without the `orbel` command, `go run ./cmd/orbel` takes
@@ -47,20 +47,29 @@ the same arguments.
 
 | Path | What it holds |
 | --- | --- |
-| `routes/api.go` | The middlewares of your API and its versions: one line per domain |
-| `internal/users/routes.go` | The endpoints of the users |
-| `internal/users/handler.go` | What answers each of them |
-| `internal/users/params.go` | What a client may send, validated |
-| `internal/users/response.go` | The public JSON |
-| `internal/users/service.go` | The use cases |
-| `internal/users/user.go` | The model, with its rules |
-| `tests/feature/` | HTTP tests, run without a server: `api_test.go`, and a folder per domain |
+| `bootstrap/app.go` | What every domain shares: the middlewares, the limit of each client |
+| `bootstrap/routes.go` | The domains of each version, a line each, then the seeds |
+| `internal/<domain>/` | A domain. `internal/` holds nothing else |
+| ↳ `routes.go` | Its endpoints |
+| ↳ `handler.go` | What answers each of them |
+| ↳ `params.go` | What a client may send, validated |
+| ↳ `response.go` | The public JSON |
+| ↳ `service.go` | The use cases |
+| ↳ `<model>.go` | The model, with its rules |
+| `tests/` | `feature/` calls the API without a server, a folder per domain, `unit/` tests the rules |
 | `database/migrations/` | The SQL migrations of `orbel migrate` |
 | `database/seeds/` | The rows of development of `orbel db seed`, a file per domain |
 | `cmd/api/`, `cmd/orbel/` | The API, and the command line of the project |
 | `storage/` | The SQLite database, the cache and the uploaded files |
 | `.env.example` | Configuration |
 | `AGENTS.md`, `.ai/skills/` | Conventions and step-by-step recipes for you and your coding agent |
+
+Two examples show a domain, each one with its migration and its tests. Copy one over the project to run it,
+`cp -R examples/flat/. .`, or delete `examples/`:
+
+- [`examples/flat`](examples/flat): the users, a file per role. It is the form that `orbel make resource` writes.
+- [`examples/layered`](examples/layered): the orders, whose rules import nothing of Orbel, in `domain/`, `application/`,
+  `infrastructure/` and `http/`.
 
 ## Adding a Resource
 
@@ -70,7 +79,7 @@ orbel migrate
 ```
 
 This writes the domain `internal/products/`, its migration and its tests, and adds `products.Routes(app)` to the last version
-of `routes/api.go`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+of `bootstrap/routes.go`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
 
 When the API is designed first, `orbel make api openapi.json` writes the same domain for each `POST /v1/products` of its
 OpenAPI document, with the fields of its JSON body. It leaves the domains that exist alone, and says what it could not
@@ -95,7 +104,7 @@ write, and why.
 The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, the code of the domains stays the same:
 
 1. Install the driver, `go get github.com/jackc/pgx/v5` or `go get github.com/go-sql-driver/mysql`.
-2. Import it in `routes/api.go`, in place of that of SQLite: `_ "github.com/jackc/pgx/v5/stdlib"` or
+2. Import it in `bootstrap/app.go`, in place of that of SQLite: `_ "github.com/jackc/pgx/v5/stdlib"` or
    `_ "github.com/go-sql-driver/mysql"`.
 3. Set `DATABASE_URL` in `.env`, and write the migrations in its SQL.
 4. Create a database for the tests, on the same server and with the name of yours followed by `_test`: `app_test` beside
@@ -109,9 +118,9 @@ The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, 
 
 ## Before Going Online
 
-The routes of `internal/users/routes.go` are an example, open to anyone: protect those that change data with
-`RequireSession()`, or remove them. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep
-`APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as `routes/api.go` says.
+The routes that `orbel make resource` writes are open to anyone: protect those that change data with
+`RequireSession()`. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep
+`APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as `bootstrap/app.go` says.
 Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
 while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer.
 

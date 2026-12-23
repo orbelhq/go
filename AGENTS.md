@@ -4,7 +4,7 @@ The single source of rules for every agent and every human. `CLAUDE.md`, `.githu
 `.cursor/rules/project.mdc` only point here.
 
 This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework`, that only
-serves JSON. The framework itself never lives here.
+serves JSON. The framework itself never lives here. The project starts empty: `examples/` shows how a domain is written.
 
 ## Verify
 
@@ -21,6 +21,7 @@ could not run is reported as not run, with its cause, never as passed.
 | Verify everything, before declaring a task done | `make check` |
 | Verify all but the vulnerabilities | `orbel check` (`--json` for machines) |
 | Install the git hooks | `make hooks` |
+| Check the examples as projects | `sh scripts/examples.sh` |
 | Serve the API on http://localhost:8000 | `orbel serve` |
 | List the routes | `orbel routes` |
 | Read and try the routes in a browser | http://localhost:8000/docs (with `APP_DEBUG=true`) |
@@ -76,7 +77,8 @@ These cannot be checked by a tool; the reviewer refuses the pull request:
 
 ## Parity
 
-For the repository `orbelhq/go` only: a project made from it deletes this section and `.github/workflows/parity.yml`.
+For the repository `orbelhq/go` only: a project made from it deletes this section, `examples/`, `scripts/examples.sh`, the
+job "Examples" of the CI and `.github/workflows/parity.yml`.
 The skeletons of all languages share one approach: the same split of a domain, the same folders, the same names for the
 same concepts. [The table of the skeletons](https://github.com/orbelhq/.github/blob/main/parity/skeletons.md) says where
 each one keeps each concept.
@@ -88,11 +90,12 @@ each one keeps each concept.
 
 ## Where code goes
 
-`cmd/api` starts the process and `cmd/orbel` the command `orbel`. `routes/api.go` is the only file of routes: the
-middlewares, one line per domain in each version, and the seeds. `database/migrations/` holds the tables, one `.sql` file
-per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
+`cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` sets what every domain shares: the
+middlewares and the limit of each client, one of your own in `bootstrap/middleware/`. `bootstrap/routes.go` lists the
+domains of each version, `app.Version(1, users.Routes(app))`, then the seeds. `database/migrations/` holds the tables, one
+`.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
-Each domain is a flat package, `internal/<domain>/`, with a file per role. `orbel make resource` writes it, and
+Each folder of `internal/` is a domain. It is flat, one package, with a file per role. `orbel make resource` writes it, and
 `orbel check` holds each file to its role:
 
 | File | Holds | Never uses |
@@ -104,14 +107,27 @@ Each domain is a flat package, `internal/<domain>/`, with a file per role. `orbe
 | `service.go` | `Service`, the use cases on its table, which every other domain goes through | HTTP, the response |
 | `<model>.go` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
+A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
+move to the layers when the rules ask for it. `orbel check` holds them too:
+
+| Folder or file | Holds | Never uses |
+| --- | --- | --- |
+| `domain/` | The entities, their rules, their errors, and the ports | Anything but itself and what computes in the standard library |
+| `application/` | The use cases, a type each | `infrastructure/`, `http/`, Orbel, SQL, HTTP |
+| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs | `http/`, the core beside its tables |
+| `http/` | The routes, the handler, the params and the response | `infrastructure/`, SQL |
+| `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain |
+
 - Another domain is reached through its `*Service`, received in a constructor, and its model:
   `orders.NewService(storage, products)`. It never reads the table of another domain. A seed does the same.
 - A domain may add a file for a role of its own, such as the client of another API: `internal/orders/payments.go`.
-  Nothing is written in advance: no empty file, second model, interface with one implementation or event without a need.
-- Dependencies are explicit: `NewHandler(NewService(app.Storage()))` in `Routes`.
-- Every test is in `tests/feature/`: `api_test.go`, the API as a whole, and a package per domain, `users/`, which calls the
-  API as a client does. `dupl` compares the files of one package, and two domains with the same fields have like tests.
-- Middlewares are `func(next http.Handler) http.Handler`, added in `routes/api.go` with `app.Use(...)`:
+  Nothing is written in advance: no empty file, second model, interface with one implementation or event without a need. The port of a
+  domain in layers is that need: it keeps the storage out of the rules.
+- Dependencies are explicit: `NewHandler(NewService(app.Storage()))` in `Routes`. Every request shares them: `orbel check`
+  refuses a method that writes a field of its service, its handler or its use case.
+- Every test is in `tests/`. `tests/feature/` calls the API as a client does: `api_test.go`, the API as a whole, and a package
+  per domain, `users/`. `tests/unit/` tests the rules of a model without HTTP nor a database. `dupl` compares the files of one package, and two domains with the same fields have like tests.
+- Middlewares are `func(next http.Handler) http.Handler`, added in `bootstrap/app.go` with `app.Use(...)`:
   `app.Use(orbel.CORS("https://app.example.com"))` lets that site call the API from a browser.
 
 ## Code
@@ -123,13 +139,15 @@ Each domain is a flat package, `internal/<domain>/`, with a file per role. `orbe
   field read from where its tag says: `path:"id"`, `query:"sort"` or `json:"email"`; `orbel.None` for no input. Its
   output goes in `{"data": ...}`: a `store.Page[T]` answers a page with `meta`, `orbel.None` answers 204,
   `orbel.Created[T]{Body: body}` answers 201 with its location.
-- A handler that changes a resource gives `orbel.Precondition(r, NewResponse)` to the service, which gives it to the
-  table: a client that read another version gets 412.
+- A route that changes a resource says `.Precondition()`, and its handler gives `orbel.Precondition(r, NewResponse)` to the
+  service, which gives it to the table: a client that read another version gets 412. Without it on the route, `If-Match`
+  answers 412 before the handler. `.RequirePrecondition()` answers 428 to a write without `If-Match`.
 - A business rule is a method of the model, `func (u *User) Deactivate() error`, which returns
   `domain.Refused("The user is already deactivated.")`: 409. The service applies it with `table.Change(ctx, id, rule)`, which
   reads, decides and writes in one step: use it whenever a change depends on what is stored.
 - An unknown id answers 404 and a taken unique value 422 by themselves. A handler may return `problem.New(403, "...")` for
-  a refusal of HTTP. Errors render as RFC 9457 problem details: never write to the `http.ResponseWriter` by hand.
+  a refusal of HTTP. A pure domain returns its own errors, and its module gives them a status:
+  `app.Problems(orbel.ProblemOf[*domain.ClosedError](409))`. Errors render as RFC 9457 problem details: never write to the `http.ResponseWriter` by hand.
 - Handlers return a `Response`, never the model: the response is the public JSON contract.
 - `UpdateParams` uses pointers with `omitempty`, or `nullable.Value[T]` with `omitzero` for a field that may be
   set to `null`: only the fields sent change.

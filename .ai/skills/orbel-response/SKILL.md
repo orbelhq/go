@@ -17,8 +17,11 @@ A handler never returns a model: `Response`, in `internal/<domain>/response.go`,
 model can change without breaking the clients. `NewResponse` picks the public fields, in `snake_case`, hides the others and
 adds the computed ones.
 
-A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, give `orbel.Precondition(r, NewResponse)` to
-the service, then to `Update` or `Delete` of the table: `412` when `If-Match` names another version.
+A `GET` answers an `ETag`, and `304` to a matching `If-None-Match`. For a change, the route says `.Precondition()`, and
+the handler gives `orbel.Precondition(r, NewResponse)` to the service, then to `Update` or `Delete` of the table: `412`
+when `If-Match` names another version. `.RequirePrecondition()` answers `428` to a write without it. A model with a
+version of its own shows it with a method of the response, `ResourceVersion() string`, checked by
+`orbel.VersionPrecondition[int](r)`.
 
 # Errors
 
@@ -28,6 +31,7 @@ the service, then to `Update` or `Delete` of the table: `412` when `If-Match` na
 | A wrong input | `422`, by its `validate` tags: never build it by hand |
 | `domain.Refused("Already published.")`, in the model or the service | `409` |
 | `domain.NotFound("...")`, in the model or the service | `404` |
+| An error of a pure domain, listed by `app.Problems(orbel.ProblemOf[*domain.ClosedError](409))` | The status given there |
 | `problem.New(403, "...")`, in a handler | The status, for a refusal of HTTP |
 
 The errors of `github.com/orbelhq/go-framework/v2/domain` know no HTTP. Every error is a problem document (RFC 9457). Any

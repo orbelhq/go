@@ -6,9 +6,9 @@ import (
 
 	"github.com/orbelhq/go-framework/v2/console"
 
-	"app/routes"
+	"app/bootstrap"
 )
 
 func main() {
-	os.Exit(console.Run(routes.API, os.Args[1:]))
+	os.Exit(console.Run(bootstrap.API, os.Args[1:]))
 }

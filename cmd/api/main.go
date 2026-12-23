@@ -10,7 +10,7 @@ import (
 
 	orbel "github.com/orbelhq/go-framework/v2"
 
-	"app/routes"
+	"app/bootstrap"
 )
 
 func main() {
@@ -40,5 +40,5 @@ func load() (*orbel.App, error) {
 		return nil, err
 	}
 
-	return orbel.New(cfg, routes.API)
+	return orbel.New(cfg, bootstrap.API)
 }

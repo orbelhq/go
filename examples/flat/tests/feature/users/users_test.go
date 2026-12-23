@@ -8,7 +8,7 @@ import (
 
 	"github.com/orbelhq/go-framework/v2/orbeltest"
 
-	"app/routes"
+	"app/bootstrap"
 )
 
 const (
@@ -26,7 +26,7 @@ func TestTheUsersAreListedWithTheirPage(t *testing.T) {
 }
 
 func TestAUserIsCreatedWithItsLocationActive(t *testing.T) {
-	res := orbeltest.New(t, routes.API).Post("/v1/users", json.RawMessage(sent))
+	res := orbeltest.New(t, bootstrap.API).Post("/v1/users", json.RawMessage(sent))
 	want(t, res, answer{http.StatusCreated, `{"data":` + ada + `}`})
 
 	if location := res.Header.Get("Location"); location != "/v1/users/1" {
@@ -111,7 +111,7 @@ func refused(t *testing.T, res *orbeltest.Response, expected answer) {
 func apiWithAda(t *testing.T) *orbeltest.Client {
 	t.Helper()
 
-	api := orbeltest.New(t, routes.API)
+	api := orbeltest.New(t, bootstrap.API)
 	api.Post("/v1/users", json.RawMessage(sent))
 
 	return api

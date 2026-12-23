@@ -24,7 +24,7 @@ The first word is the name of the model in PascalCase, then come its fields: `st
 | `database/migrations/<number>_create_products.sql` | Its table |
 | `tests/feature/products/products_test.go` | The tests that call its routes as a client does |
 
-It adds `products.Routes(app)` to the last version of `routes/api.go`. Then add the bounds of each field to `params.go`, a
+It adds `products.Routes(app)` to the last version of `bootstrap/routes.go`. Then add the bounds of each field to `params.go`, a
 `UNIQUE` constraint to the migration where one is needed, and run `orbel check`.
 
 Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain for
@@ -37,3 +37,18 @@ code would not follow, such as a free `pattern`: write that domain with `make re
 - Related models hold the id of the other: a post has `UserID int` with `json:"user_id"`, and the service of the posts
   lists those of a user with `s.table.Paginate(ctx, page, filter{UserID: userID})`.
 - A business rule lives in the model or in the service, never in a handler: skill `orbel-data`.
+
+# In layers
+
+When the rules of a domain weigh more than its storage, write it in layers: AGENTS.md says what each one holds, and
+`examples/layered/` shows the orders. In a project without the examples, they are at
+https://github.com/orbelhq/go/tree/main/examples/layered.
+
+1. `domain/`: the entity and its rules, its errors, and the port of its storage, an interface. It imports only what
+   computes in the standard library, such as `errors`, `time` or `crypto/rand`.
+2. `application/`: a type for each use case, `PlaceOrder`, that receives the port and has one method, `Run`.
+3. `infrastructure/`: the adapter of the port, on a table or another API.
+4. `http/`: the routes, the handler, the params and the response.
+5. `module.go`: `orders.Module(app)` builds them all, gives the errors a status with
+   `app.Problems(orbel.ProblemOf[*domain.ClosedError](409))`, and gives the routes. List it in `bootstrap/routes.go`:
+   `app.Version(1, orders.Module(app))`.
