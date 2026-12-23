@@ -51,9 +51,9 @@ with the same arguments.
 | --- | --- | --- |
 | Cyclomatic complexity of a function | 5 | golangci-lint `cyclop` |
 | Statements in a function | 12 | golangci-lint `funlen` |
-| Lines of a function | 20 | golangci-lint `funlen` |
+| Lines of a function, beside its comments and the `orbel.Routes{...}` that it returns, unless a function literal is in this list | 20 | strict step |
 | Nesting of blocks (`if`, `for`, `range`, `switch`, `select`), function literals included | 2 | strict step |
-| Parameters of a function or a constructor, beside the receiver and a leading `context.Context` | 3 | strict step |
+| Parameters of a function or a constructor, beside the receiver and a leading `context.Context`. A constructor that only returns `T{...}` with each parameter in a field carries data, and has no limit; one that returns `&T{...}`, or that takes a pointer, a function, an interface or a channel, receives dependencies, and has it | 3 | strict step |
 | Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name, whatever its case: `OrderItem` says its role | 0 | strict step |
 | Uses of a file of a domain against its role (see Where code goes) | 0 | strict step |
 | Go packages of the module out of `bootstrap/`, `bootstrap/middleware/`, `cmd/`, `database/`, `internal/` and `tests/` | 0 | strict step |
