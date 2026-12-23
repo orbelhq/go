@@ -174,7 +174,7 @@ of [`.ai/skills/`](.ai/skills) explain each task.
 
 ## Versions
 
-The skeleton shares its major and minor numbers with the core: the skeleton 2.2 requires the core v2.2. The default
+The skeleton shares its major and minor numbers with the core: the skeleton 2.3 requires the core v2.3. The default
 branch `2.x` holds the current version and `main` the next major one. See the
 [release policy](https://github.com/orbelhq/go-framework/blob/2.x/RELEASES.md).
 
