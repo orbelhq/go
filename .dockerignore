@@ -2,7 +2,6 @@
 **/.env*
 /api
 /orbel
-coverage.out
 storage/cache/*
 storage/uploads/*
 storage/*.sqlite*
