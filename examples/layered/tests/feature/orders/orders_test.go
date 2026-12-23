@@ -19,9 +19,30 @@ func apiWithOrder(t *testing.T) (api *orbeltest.Client, path string) {
 	t.Helper()
 
 	api = orbeltest.New(t, bootstrap.API)
-	placed := api.Post("/v1/orders", json.RawMessage(`{"customer":"Ada",`+lines+`}`))
 
-	return api, placed.Header.Get("Location")
+	return api, place(api, "Ada", "first").Header.Get("Location")
+}
+
+// place places an order of this customer, with this Idempotency-Key.
+func place(api *orbeltest.Client, customer, key string) *orbeltest.Response {
+	return api.Post("/v1/orders", json.RawMessage(`{"customer":"`+customer+`",`+lines+`}`), "Idempotency-Key", key)
+}
+
+func TestTheSameKeyPlacesOneOrder(t *testing.T) {
+	api, path := apiWithOrder(t)
+
+	if again := place(api, "Ada", "first").Header.Get("Location"); again != path {
+		t.Errorf("the same key gives %s, want %s", again, path)
+	}
+
+	for expected, res := range map[int]*orbeltest.Response{
+		http.StatusUnprocessableEntity: place(api, "Grace", "first"),
+		http.StatusBadRequest:          api.Post("/v1/orders", json.RawMessage(`{"customer":"Ada",`+lines+`}`)),
+	} {
+		if res.Status != expected {
+			t.Errorf("place = %d %s, want %d", res.Status, res.Body, expected)
+		}
+	}
 }
 
 func TestAnOrderIsPlacedWithItsTotalThenShown(t *testing.T) {
