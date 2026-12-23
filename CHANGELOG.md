@@ -5,26 +5,16 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-## [2.0.0-rc.2] - 2026-12-23
+## [2.0.0] - 2026-12-23
 
-### Added
-
-- `tests/unit/`, for the rules of a model without HTTP nor a database.
-
-### Changed
-
-- Requires the core 2.0.0-rc.2, whose `orbel check` refuses a Go package out of the folders of a project, such as
-  `config/`, and a middleware of `bootstrap/middleware/` that uses the storage.
-
-## [2.0.0-rc.1] - 2026-12-23
-
-The next major version, 2.0. The [upgrade guide](https://github.com/orbelhq/go-framework/blob/main/UPGRADE.md) of the core
-says how to move a project.
+The [upgrade guide](https://github.com/orbelhq/go-framework/blob/2.x/UPGRADE.md) of the core says how
+to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have their notes on their releases.
 
 ### Added
 
 - `examples/flat`, the users, a file per role, and `examples/layered`, the orders, whose rules import nothing of Orbel. The
   CI checks both as projects. An order is placed once per `Idempotency-Key`.
+- `tests/unit/`, for the rules of a model without HTTP nor a database.
 - `POST /v1/users/{id}/deactivate` in the first one, the example of a business rule: refused with `409` the second time.
 - The container applies the migrations before the API starts, and holds the command `orbel`.
 - `examples/layered` gives its errors a status with `orbel.ProblemOf` and `orbel.ProblemIs`, and compares the version of
@@ -47,7 +37,8 @@ says how to move a project.
 - The limits of the code are 5 paths, 12 statements, 20 lines, 2 levels of nesting and 3 parameters.
 - A change of a user refuses an empty name and an empty email, as its creation does.
 - The tests of the API take a route without a version, such as a webhook mounted with `app.Routes`.
-- Requires the core 2.0.0-rc.1, `github.com/orbelhq/go-framework/v2`.
+- Requires the core 2.0.0, `github.com/orbelhq/go-framework/v2`, whose `orbel check` refuses a Go package out of the
+  folders of a project, such as `config/`, and a middleware of `bootstrap/middleware/` that uses the storage.
 
 ## [1.2.0] - not released yet
 
@@ -64,6 +55,19 @@ says how to move a project.
 - The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
 - Requires the core at the commit that writes a new domain this way.
+
+## [1.1.1] - 2026-12-23
+
+### Fixed
+
+- A change of a user refuses an empty name and an empty email, as its creation does: `PATCH {"name": ""}` answers `422`,
+  where it stored the empty text.
+  A project made before needs both: `go get github.com/orbelhq/go-framework@v1.1.1`, and
+  `min=1` in the rules of `Name` in `UpdateParams`.
+
+### Changed
+
+- Requires the core 1.1.1.
 
 ## [1.1.0] - 2026-12-22
 
@@ -275,9 +279,9 @@ says how to move a project.
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.0.0-rc.2...HEAD
-[2.0.0-rc.2]: https://github.com/orbelhq/go/compare/v2.0.0-rc.1...v2.0.0-rc.2
-[2.0.0-rc.1]: https://github.com/orbelhq/go/compare/v1.1.0...v2.0.0-rc.1
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/orbelhq/go/compare/v1.1.0...v2.0.0
+[1.1.1]: https://github.com/orbelhq/go/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0
 [0.12.0]: https://github.com/orbelhq/go/compare/v0.11.0...v0.12.0

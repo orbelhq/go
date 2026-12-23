@@ -58,7 +58,6 @@ with the same arguments.
 | Uses of a file of a domain against its role (see Where code goes) | 0 | strict step |
 | Go packages of the module out of `bootstrap/`, `bootstrap/middleware/`, `cmd/`, `database/`, `internal/` and `tests/` | 0 | strict step |
 | Linter directives (`//nolint`, `//lint:ignore`, `revive:disable`, the nosec marker of gosec) | 0 | strict step |
-| Exclusions or `disable` keys in `.golangci.yml`, or a limit other than those of this table | 0 | strict step |
 | Skipped tests (`t.Skip`, `t.Skipf`, `t.SkipNow`) | 0 | golangci-lint `forbidigo` |
 | Lines of a file / characters of a line | 300 / 120 | golangci-lint `revive`, `lll` |
 | Tokens of a duplicated block | 150 | golangci-lint `dupl` |
@@ -67,8 +66,9 @@ The limits hold for tests too. An `else if` continues its `if` and does not nest
 
 ## Never
 
-Blocking, refused by `orbel check`: a linter directive, an exclusion or a loosened limit in `.golangci.yml`, code
-over a limit, a skipped test. Fix the cause; a rule is never quieted, whatever the justification.
+Blocking, refused by `orbel check`: a linter directive, code over a limit, a skipped test. Fix the cause; a rule is
+never quieted, whatever the justification. `.golangci.yml` is a copy of the rules for the editor: `orbel check` holds its
+own, so loosening the copy changes nothing.
 
 These cannot be checked by a tool; the reviewer refuses the pull request:
 
