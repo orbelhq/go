@@ -71,6 +71,20 @@ func TestAnOrderIsPaidOnTheVersionThatTheClientRead(t *testing.T) {
 	}
 }
 
+func TestAPaymentAnswersTheVersionThatTheNextChangeSends(t *testing.T) {
+	api, path := apiWithOrder(t)
+	paid := api.Post(path+"/pay", nil, "If-Match", `"1"`).Header.Get("ETag")
+
+	if read := api.Get(path).Header.Get("ETag"); paid != `"2"` || read != paid {
+		t.Errorf("ETag = %s once paid, %s when read, want version 2", paid, read)
+	}
+
+	// 409: the version is the last one, and the order is closed.
+	if next := api.Post(path+"/cancel", nil, "If-Match", paid); next.Status != http.StatusConflict {
+		t.Errorf("cancel on the version of the payment = %d %s, want 409", next.Status, next.Body)
+	}
+}
+
 func TestAPaidOrderIsNotCancelled(t *testing.T) {
 	api, path := apiWithOrder(t)
 	api.Post(path+"/pay", nil, "If-Match", `"1"`)
