@@ -16,12 +16,11 @@ const (
 	Cancelled Status = "cancelled"
 )
 
-// Line is what a customer orders of one product, written the same in the database and in the API. The price of a unit
-// is in cents.
+// Line is what a customer orders of one product. The price of a unit is in cents.
 type Line struct {
-	Product   string `json:"product"`
-	Quantity  int    `json:"quantity"`
-	UnitPrice int    `json:"unit_price"`
+	Product   string
+	Quantity  int
+	UnitPrice int
 }
 
 // Order is an order, whose version grows at each change.
@@ -46,6 +45,15 @@ func (o *Order) Total() int {
 	}
 
 	return total
+}
+
+// Expect refuses the order with ErrStale unless it is in the version that the client saw. A nil version is any.
+func (o *Order) Expect(seen *int) error {
+	if seen != nil && *seen != o.Version {
+		return ErrStale
+	}
+
+	return nil
 }
 
 // Pay pays the order, once, and never after it was cancelled.

@@ -36,14 +36,34 @@ func (h *Handler) Show(r *orbel.Request, in OrderParams) (Response, error) {
 
 // Pay pays an order, once: the second time answers 409.
 func (h *Handler) Pay(r *orbel.Request, in OrderParams) (Response, error) {
-	order, err := h.orders.Pay.Run(r.Context(), in.ID, orbel.VersionPrecondition[int](r))
+	seen, err := seenVersion(r)
+	if err != nil {
+		return Response{}, err
+	}
+
+	order, err := h.orders.Pay.Run(r.Context(), in.ID, seen)
 
 	return NewResponse(order), err
 }
 
 // Cancel cancels an order that is not paid.
 func (h *Handler) Cancel(r *orbel.Request, in OrderParams) (Response, error) {
-	order, err := h.orders.Cancel.Run(r.Context(), in.ID, orbel.VersionPrecondition[int](r))
+	seen, err := seenVersion(r)
+	if err != nil {
+		return Response{}, err
+	}
+
+	order, err := h.orders.Cancel.Run(r.Context(), in.ID, seen)
 
 	return NewResponse(order), err
+}
+
+// seenVersion is the version of the order in If-Match, nil for If-Match: *, which takes any.
+func seenVersion(r *orbel.Request) (*int, error) {
+	version, isSent, err := orbel.IfMatchVersion[int](r)
+	if err != nil || !isSent {
+		return nil, err
+	}
+
+	return &version, nil
 }

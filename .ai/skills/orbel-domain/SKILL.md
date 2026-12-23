@@ -45,10 +45,12 @@ When the rules of a domain weigh more than its storage, write it in layers: AGEN
 https://github.com/orbelhq/go/tree/main/examples/layered.
 
 1. `domain/`: the entity and its rules, its errors, and the port of its storage, an interface. It imports only what
-   computes in the standard library, such as `errors`, `time` or `crypto/rand`.
+   computes in the standard library, such as `errors`, `time` or `crypto/rand`, and has no `json` tag: the response and
+   the row of the table have theirs.
 2. `application/`: a type for each use case, `PlaceOrder`, that receives the port and has one method, `Run`.
 3. `infrastructure/`: the adapter of the port, on a table or another API.
 4. `http/`: the routes, the handler, the params and the response.
 5. `module.go`: `orders.Module(app)` builds them all, gives the errors a status with
-   `app.Problems(orbel.ProblemOf[*domain.ClosedError](409))`, and gives the routes. List it in `bootstrap/routes.go`:
+   `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))`, for a type or for one
+   error such as `var ErrStale = errors.New("...")`, and gives the routes. List it in `bootstrap/routes.go`:
    `app.Version(1, orders.Module(app))`.

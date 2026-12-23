@@ -23,8 +23,10 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
 | The session, a header | `r.Session()`, `r.Header.Get("X-Client")` |
 
 A `POST` or a `PATCH` that must not run twice, such as a payment, says `.Idempotent()`: the client sends an
-`Idempotency-Key`, and the same key gets the same answer. Its writes go through `app.Storage()`, with the context of the
+`Idempotency-Key`, and the same key gets the same answer. `orbel make migration idempotency`, then `orbel migrate`, create the
+table that it needs: the API does not start without it. Its writes go through `app.Storage()`, with the context of the
 request.
 
 A route without input takes `orbel.None`. What a handler returns is in the skill `orbel-response`. Never write to the
-response by hand.
+response by hand: only a standard `http.Handler` does, such as that of a library of metrics, mounted with
+`app.Handle("GET", "/metrics", handler)`.

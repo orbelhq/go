@@ -71,6 +71,43 @@ Two examples show a domain, each one with its migration and its tests. Copy one 
 - [`examples/layered`](examples/layered): the orders, whose rules import nothing of Orbel, in `domain/`, `application/`,
   `infrastructure/` and `http/`.
 
+## Rules, Versions and Retries
+
+A domain whose rules weigh more than its storage is written in layers, and its `domain/` imports nothing of Orbel. Its errors
+are those of Go, to which its `module.go` gives a status:
+
+```go
+// internal/orders/domain/errors.go
+var ErrStale = errors.New("the order has changed since you read it")
+
+// internal/orders/module.go
+app.Problems(
+	orbel.ProblemOf[*domain.ClosedError](409), // every error of the type
+	orbel.ProblemIs(domain.ErrStale, 412),     // this error, even wrapped with %w
+)
+```
+
+A client that changes an order sends `If-Match` with the `ETag` that it read. The handler reads the version and the use case
+compares it. When an `If-Match` comes and the handler of a route that declares it compares nothing, the answer is a logged
+`500`:
+
+```go
+orbel.Post("/orders/{id:uuid}/pay", handler.Pay).RequirePrecondition() // 428 without If-Match
+
+seen, isSent, err := orbel.IfMatchVersion[int](r)
+```
+
+In a flat domain, the table compares: `h.service.Update(r.Context(), in, orbel.Precondition(r, NewResponse))`.
+
+A payment that a client sends twice runs once when its route says `.Idempotent()`: the same `Idempotency-Key` gets the first
+answer, with `Idempotent-Replayed: true`. Its answers are kept in a table that the project creates first, otherwise the API
+does not start:
+
+```bash
+orbel make migration idempotency
+orbel migrate
+```
+
 ## Adding a Resource
 
 ```bash
@@ -90,6 +127,7 @@ write, and why.
 | Command | What it does |
 | --- | --- |
 | `orbel make resource Product name:string price:number` | Create a domain, its migration and its tests |
+| `orbel make migration idempotency` | Write the table that the routes with `.Idempotent()` need |
 | `orbel migrate` | Apply the migrations not applied yet |
 | `orbel db seed` | Fill the tables with fake rows |
 | `orbel make api openapi.json` | Create the domains of an OpenAPI document |
@@ -122,7 +160,9 @@ The routes that `orbel make resource` writes are open to anyone: protect those t
 `RequireSession()`. The skill [orbel-sessions](.ai/skills/orbel-sessions/SKILL.md) shows how. Keep
 `APP_DEBUG=false` on a server, and set `APP_HOSTS`. Each client may send 60 requests a minute, as `bootstrap/app.go` says.
 Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
-while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer.
+while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer. When the API stops, the requests in flight get `SHUTDOWN_TIMEOUT` seconds, 10 by
+default: give the orchestrator a little more. `app.Handle("GET", "/metrics", handler)` mounts a standard `http.Handler`, such as
+that of your metrics: guard it, as anyone reaches it.
 
 ## Documentation
 

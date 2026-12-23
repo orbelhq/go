@@ -56,6 +56,19 @@ func TestAnInvalidUserIsRefusedWithEveryWrongField(t *testing.T) {
 	refused(t, res, answer{http.StatusUnprocessableEntity, "The name field is required."})
 }
 
+func TestAChangeRefusesAnEmptyText(t *testing.T) {
+	api := apiWithAda(t)
+
+	for field, reason := range map[string]string{
+		"email": "The email field must be a valid email address.", "name": "The name field must be at least 1 characters.",
+	} {
+		refused(t, api.Patch("/v1/users/1", json.RawMessage(`{"`+field+`":""}`)),
+			answer{http.StatusUnprocessableEntity, reason})
+	}
+
+	want(t, api.Get("/v1/users/1"), answer{http.StatusOK, `{"data":` + ada + `}`})
+}
+
 func TestAnEmailIsUsedOnceWhateverItsCase(t *testing.T) {
 	res := apiWithAda(t).Post("/v1/users", json.RawMessage(`{"email":"ADA@example.com","name":"Other"}`))
 

@@ -30,6 +30,7 @@ could not run is reported as not run, with its cause, never as passed.
 | Create the domains of an OpenAPI document (design first) | `orbel make api openapi.json` |
 | Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate status` lists them) |
 | Write the next migration | `orbel make migration create_posts` |
+| Write the table that the routes with `.Idempotent()` need | `orbel make migration idempotency` |
 | Fill the tables with fake rows | `orbel db seed` |
 | Start the next API version | `orbel version new` |
 | Show the versions and settings | `orbel about` |
@@ -119,6 +120,8 @@ move to the layers when the rules ask for it. `orbel check` holds them too:
 | `http/` | The routes, the handler, the params and the response | `infrastructure/`, SQL |
 | `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain |
 
+- The `domain/` of a domain in layers has no `json` tag: the response and the row each have their own form, which they
+  convert.
 - Another domain is reached through its `*Service`, received in a constructor, and its model:
   `orders.NewService(storage, products)`. It never reads the table of another domain. A seed does the same.
 - A domain may add a file for a role of its own, such as the client of another API: `internal/orders/payments.go`.
@@ -142,13 +145,17 @@ move to the layers when the rules ask for it. `orbel check` holds them too:
   `orbel.Created[T]{Body: body}` answers 201 with its location.
 - A route that changes a resource says `.Precondition()`, and its handler gives `orbel.Precondition(r, NewResponse)` to the
   service, which gives it to the table: a client that read another version gets 412. Without it on the route, `If-Match`
-  answers 412 before the handler. `.RequirePrecondition()` answers 428 to a write without `If-Match`.
+  answers 412 before the handler. `.RequirePrecondition()` answers 428 to a write without `If-Match`. In layers,
+  the handler reads the version with `orbel.IfMatchVersion[int](r)` and the use case compares it. When an `If-Match` comes
+  and the handler of such a route compares nothing, the answer is a logged 500: test each one with an old `If-Match`.
 - A business rule is a method of the model, `func (u *User) Deactivate() error`, which returns
   `domain.Refused("The user is already deactivated.")`: 409. The service applies it with `table.Change(ctx, id, rule)`, which
   reads, decides and writes in one step: use it whenever a change depends on what is stored.
 - An unknown id answers 404 and a taken unique value 422 by themselves. A handler may return `problem.New(403, "...")` for
   a refusal of HTTP. A pure domain returns its own errors, and its module gives them a status:
-  `app.Problems(orbel.ProblemOf[*domain.ClosedError](409))`. Errors render as RFC 9457 problem details: never write to the `http.ResponseWriter` by hand.
+  `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))`, for a type or for one
+  error. Errors render as RFC 9457 problem details: never write to the `http.ResponseWriter` by hand, except in a standard
+  handler given to `app.Handle`, such as that of the metrics.
 - Handlers return a `Response`, never the model: the response is the public JSON contract.
 - `UpdateParams` uses pointers with `omitempty`, or `nullable.Value[T]` with `omitzero` for a field that may be
   set to `null`: only the fields sent change.
