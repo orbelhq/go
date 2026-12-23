@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-24
+
 The core moves to [v2.3.0](https://github.com/orbelhq/go-framework/releases/tag/v2.3.0).
 
 ### Changed
