@@ -19,6 +19,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
 - Requires the core at the commit that writes a new domain this way.
 
+### Fixed
+
+- A change of a user refuses an empty name and an empty email, as its creation does: `PATCH {"name": ""}` answers `422`,
+  where it stored the empty text.
+
 ## [1.1.0] - 2026-12-22
 
 ### Added
