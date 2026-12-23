@@ -14,7 +14,7 @@ type ShowParams struct {
 // CreateParams are what a request that creates a user gives.
 type CreateParams struct {
 	Email string `json:"email" validate:"required,email,lowercase,max=254"`
-	Name  string `json:"name" validate:"required,max=80"`
+	Name  string `json:"name" validate:"required,min=1,max=80"`
 }
 
 // UpdateParams are what a change of a user gives: only the fields sent change.
@@ -22,5 +22,5 @@ type UpdateParams struct {
 	ID int `path:"id"`
 
 	Email *string `json:"email,omitempty" validate:"email,lowercase,max=254"`
-	Name  *string `json:"name,omitempty" validate:"max=80"`
+	Name  *string `json:"name,omitempty" validate:"min=1,max=80"`
 }
