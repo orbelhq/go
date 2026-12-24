@@ -121,13 +121,14 @@ move to the layers when the rules ask for it. `orbel check` holds them too:
 | --- | --- | --- |
 | `domain/` | The entities, their rules, their errors, and the ports | Anything but itself and what computes in the standard library |
 | `application/` | The use cases, a type each | `infrastructure/`, `http/`, Orbel, SQL, HTTP |
-| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs | `http/`, the core beside its tables |
+| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs, the `*Service` of another domain | `http/`, the core beside its tables |
 | `http/` | The routes, the handler, the params and the response | `infrastructure/`, SQL |
 | `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain |
+| `service.go` | Only when another domain calls this one: `NewService(storage)`, the use cases that it may call | `http/` |
 
 - The `domain/` of a domain in layers has no `json` tag: the response and the row each have their own form, which they
   convert.
-- Another domain is reached through its `*Service`, received in a constructor, and its model:
+- Another domain, flat or in layers, is reached through its `*Service`, received in a constructor, and its model:
   `orders.NewService(storage, products)`. It never reads the table of another domain. A seed does the same.
 - A domain may add a file for a role of its own, such as the client of another API: `internal/orders/payments.go`.
   Nothing is written in advance: no empty file, second model, interface with one implementation or event without a need. The port of a

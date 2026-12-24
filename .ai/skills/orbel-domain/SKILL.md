@@ -54,3 +54,7 @@ https://github.com/orbelhq/go/tree/2.x/examples/layered.
    `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))`, for a type or for one
    error such as `var ErrStale = errors.New("...")`, and gives the routes. List it in `bootstrap/routes.go`:
    `app.Version(1, orders.Module(app))`.
+6. To call another domain, a use case asks for a port, such as `domain.Prices`. Its adapter, in `infrastructure/`,
+   receives `*products.Service`, and `module.go` builds it: `products.NewService(app.Storage())`.
+7. `service.go`, only when another domain calls this one: `orders.NewService(storage)` builds the adapters and gives the
+   use cases that the others may call. `orbel check` refuses the `infrastructure/` of another domain.
