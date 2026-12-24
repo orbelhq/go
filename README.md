@@ -47,8 +47,8 @@ the same arguments.
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/app.go` | What every domain shares: the middlewares, the limit of each client |
-| `bootstrap/routes.go` | The domains of each version, a line each, then the seeds |
+| `bootstrap/app.go` | What every domain shares: the middlewares, the limit of each client, the seeds |
+| `bootstrap/routes.go` | The domains of each version, a line each |
 | `internal/<domain>/` | A domain. `internal/` holds nothing else |
 | ↳ `routes.go` | Its endpoints |
 | ↳ `handler.go` | What answers each of them |
