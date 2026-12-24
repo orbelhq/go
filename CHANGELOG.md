@@ -5,6 +5,17 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.7.0] - 2026-12-24
+
+### Added
+
+- `.env.example` shows `DATABASE_READ_URL`, optional: a replica of the database, read only where the code asks for it.
+
+### Changed
+
+- The core moves to [2.7.0](https://github.com/orbelhq/go-framework/releases/tag/v2.7.0), which can read a replica of the
+  database. A project changes nothing.
+
 ## [2.6.0] - 2026-12-24
 
 The core moves to [2.6.0](https://github.com/orbelhq/go-framework/releases/tag/v2.6.0): its
