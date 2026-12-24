@@ -29,4 +29,4 @@ request.
 
 A route without input takes `orbel.None`. What a handler returns is in the skill `orbel-response`. Never write to the
 response by hand: only a standard `http.Handler` does, such as that of a library of metrics, mounted with
-`app.Handle("GET", "/metrics", handler)`.
+`app.Handle("GET", "/metrics", handler)`. It reads a body of 1 MiB at most, unless it says `.MaxBody(10 << 20)`.

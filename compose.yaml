@@ -24,6 +24,13 @@ services:
     environment:
       HOST: "0.0.0.0"
       PORT: "8000"
+    # The orbel binary probes GET /ready; unhealthy while the database or what the API needs does not answer.
+    healthcheck:
+      test: ["CMD", "/app/orbel", "ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
 volumes:
   storage:

@@ -165,7 +165,8 @@ The routes that `orbel make resource` writes are open to anyone: protect those t
 Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
 while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer. When the API stops, the requests in flight get `SHUTDOWN_TIMEOUT` seconds, 10 by
 default: give the orchestrator a little more. `app.Handle("GET", "/metrics", handler)` mounts a standard `http.Handler`, such as
-that of your metrics: guard it, as anyone reaches it.
+that of your metrics: guard it, as anyone reaches it. It reads a body of 1 MiB at most, or of its `.MaxBody(10 << 20)`.
+The image checks itself with `orbel ready`, which asks `GET /ready`: Docker marks it unhealthy while its database is down.
 
 ## Documentation
 
