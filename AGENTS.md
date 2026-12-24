@@ -96,7 +96,7 @@ each one keeps each concept.
 
 `cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` sets what every domain shares: the
 middlewares, one of your own in `bootstrap/middleware/`, which uses no storage, the limit of each client and the seeds,
-`app.Seeds(seeds.All)`. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`.
+`app.Seeds(seeds.Users)`. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`.
 `database/migrations/` holds the tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
 There is no `config/` folder: a setting is a variable of `.env`, and what does not change with the server is code, in

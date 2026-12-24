@@ -7,8 +7,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- The seeds concern the database, not the routes: `bootstrap/app.go` declares them, `app.Seeds(seeds.All)`, and
-  `database/seeds/seeds.go` lists them. A project that declares them in `bootstrap/routes.go` still works.
+- The seeds concern the database, not the routes: `bootstrap/app.go` declares them, `app.Seeds(seeds.Users)`, in
+  the order that they run. A project that declares them in `bootstrap/routes.go` still works.
 - The rules say how a domain calls one in layers: through its service, `service.go`, which that domain has only when
   another one calls it. In layers, the call is in an adapter, behind a port.
 
