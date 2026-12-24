@@ -14,6 +14,9 @@ description: Add behaviour around the requests of an Orbel Go API (CORS, rate li
 - Rate limit: `app.Throttle(60, time.Minute)` answers `429` with `Retry-After`; a stricter one for a sign-in:
   `app.Throttle(5, time.Minute)`. Behind a load balancer, `TRUSTED_PROXIES=10.0.0.0/8` in `.env` counts each
   client by its address from `X-Forwarded-For`.
+- Several machines count together through the database: `app.RateCounter(orbel.NewDatabaseCounter(app))` in
+  `bootstrap/app.go`, before the first `app.Throttle`. The documentation of `DatabaseCounter` gives the migration of its
+  table.
 - Browsers of other origins: `orbel.CORS("https://app.example.com")`; `orbel.CORS("*")` opens the API to every site. When
   that site signs in with the cookie, `orbel.CORSWithCredentials("https://app.example.com")`.
 
