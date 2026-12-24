@@ -129,7 +129,9 @@ write, and why.
 | `orbel make resource Product name:string price:number` | Create a domain, its migration and its tests |
 | `orbel make migration idempotency` | Write the table that the routes with `.Idempotent()` need |
 | `orbel migrate` | Apply the migrations not applied yet |
+| `orbel make seed orders` | Create a file of fake rows, and the line that runs it |
 | `orbel db seed` | Fill the tables with fake rows |
+| `orbel db reset` | Erase the whole database, then apply the migrations again, on a development machine only |
 | `orbel make api openapi.json` | Create the domains of an OpenAPI document |
 | `orbel routes` | List the routes |
 | `orbel check` | Run the checks and the tests |

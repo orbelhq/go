@@ -32,7 +32,8 @@ could not run is reported as not run, with its cause, never as passed.
 | Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate status` lists them) |
 | Write the next migration | `orbel make migration create_posts` |
 | Write the table that the routes with `.Idempotent()` need | `orbel make migration idempotency` |
-| Fill the tables with fake rows | `orbel db seed` |
+| Fill the tables with fake rows | `orbel make seed orders`, `orbel db seed` |
+| Erase the database and apply the migrations again | `orbel db reset` |
 | Start the next API version | `orbel version new` |
 | Show the versions and settings | `orbel about` |
 | Start, follow and stop with Docker | `orbel up`, `orbel logs`, `orbel down` |
