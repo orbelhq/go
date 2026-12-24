@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+The core moves to [2.5.0](https://github.com/orbelhq/go-framework/releases/tag/v2.5.0). Its
+[upgrade guide](https://github.com/orbelhq/go-framework/blob/v2.5.0/UPGRADE.md) names the three limits that a project may
+meet.
+
+### Added
+
+- The image and `compose.yaml` check the API with `orbel ready`: Docker marks it unhealthy while its database is down.
+- `DATABASE_TIMEOUT` in `.env.example`, 30 seconds.
+
 ## [2.4.0] - 2026-12-24
 
 ### Changed

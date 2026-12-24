@@ -50,6 +50,8 @@ orbel migrate status                   # applied or pending
 ```
 
 Write the SQL of your database, with an integer `id` that it gives itself. An applied migration is never edited: add one.
+On PostgreSQL and MySQL, a file fails after 5 seconds behind a transaction that holds its table: run it again. On MySQL,
+write one `CREATE`, `ALTER` or `DROP` per file, as those before a failure stay.
 
 ## Queries
 
