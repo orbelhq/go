@@ -1,3 +1,4 @@
+// Package seeds fills the tables for development: a file per domain.
 package seeds
 
 import (

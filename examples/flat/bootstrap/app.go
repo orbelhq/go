@@ -14,6 +14,6 @@ import (
 func API(app *orbel.App) {
 	// Each client, by IP address, makes 60 requests a minute at most: 429 with Retry-After beyond.
 	app.Use(app.Throttle(60, time.Minute))
-	app.Seeds(seeds.All)
+	app.Seeds(seeds.Users)
 	routes(app)
 }
