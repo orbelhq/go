@@ -60,7 +60,8 @@ loop: `FindMany(ctx, ids)` reads many rows at once.
 
 ## Seeds
 
-`database/seeds/<domain>.go` creates fake rows through the service, with `seeder.Add("products", 20, ...)`, and
-`bootstrap/app.go` adds it to `app.Seeds(seeds.Users, seeds.Products)`, after the seeds whose rows it
-names. `examples/flat/database/seeds/` is an example. `Fake` gives `Name()`, `Email()`, `Word()`,
-`Sentence(6)`, `Number(1, 100)`, `Bool()`, `Date()` and `store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them.
+`orbel make seed products` writes `database/seeds/products.go` and adds it to `app.Seeds(...)` in `bootstrap/app.go`. It
+creates fake rows through the service, with `seeder.Add("products", 20, ...)`. A seed comes after those whose rows it
+names. `examples/flat/database/seeds/` is an example. `Fake` gives `Name()`, `Email()`, `Word()`, `Sentence(6)`,
+`Number(1, 100)`, `Bool()`, `Date()` and `store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them
+all, in the order of that call; `orbel db reset` erases the database and applies the migrations again.
