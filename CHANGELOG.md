@@ -5,6 +5,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The seeds concern the database, not the routes: `bootstrap/app.go` declares them, `app.Seeds(seeds.All)`, and
+  `database/seeds/seeds.go` lists them. A project that declares them in `bootstrap/routes.go` still works.
+
 ## [2.3.0] - 2026-12-24
 
 The core moves to [v2.3.0](https://github.com/orbelhq/go-framework/releases/tag/v2.3.0).
