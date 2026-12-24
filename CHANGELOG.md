@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-24
+
 The core moves to [2.5.0](https://github.com/orbelhq/go-framework/releases/tag/v2.5.0). Its
 [upgrade guide](https://github.com/orbelhq/go-framework/blob/v2.5.0/UPGRADE.md) names the three limits that a project may
 meet.
@@ -332,7 +334,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.4.0...2.x
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.5.0...2.x
+[2.5.0]: https://github.com/orbelhq/go/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/orbelhq/go/compare/v2.3.0...v2.4.0
 [2.3.0]: https://github.com/orbelhq/go/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/orbelhq/go/compare/v2.1.0...v2.2.0
