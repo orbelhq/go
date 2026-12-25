@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.9.0] - 2026-12-25
+
+### Added
+
+- `.env.example` shows `LOG_FORMAT`: `text`, or `json` for a tool that collects the logs.
+- The README and the skill `orbel-data` say how a migration makes an index on a large table of PostgreSQL without stopping
+  the writes, and the README names MariaDB, from 11.4.
+
+### Changed
+
+- The core moves to [2.9.0](https://github.com/orbelhq/go-framework/releases/tag/v2.9.0), which knows MariaDB and writes its
+  log in JSON on demand. A project changes nothing.
+
 ## [2.8.0] - 2026-12-25
 
 ### Added
@@ -367,7 +380,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.8.0...2.x
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.9.0...2.x
+[2.9.0]: https://github.com/orbelhq/go/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/orbelhq/go/compare/v2.7.0...v2.8.0
 [2.7.0]: https://github.com/orbelhq/go/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/orbelhq/go/compare/v2.5.0...v2.6.0
