@@ -5,6 +5,18 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.8.0] - 2026-12-25
+
+### Added
+
+- `.env.example` shows `MAX_CONNECTIONS_PER_CLIENT`, optional: the most connections that a client keeps open.
+
+### Changed
+
+- The core moves to [2.8.0](https://github.com/orbelhq/go-framework/releases/tag/v2.8.0), which follows the main database
+  to another server without a restart. A project changes nothing, unless it calls `Raw` on a `*sql.Conn`: see the
+  [upgrade guide](https://github.com/orbelhq/go-framework/blob/v2.8.0/UPGRADE.md#from-27-to-28).
+
 ## [2.7.0] - 2026-12-24
 
 ### Added
@@ -355,7 +367,9 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.6.0...2.x
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.8.0...2.x
+[2.8.0]: https://github.com/orbelhq/go/compare/v2.7.0...v2.8.0
+[2.7.0]: https://github.com/orbelhq/go/compare/v2.6.0...v2.7.0
 [2.6.0]: https://github.com/orbelhq/go/compare/v2.5.0...v2.6.0
 [2.5.0]: https://github.com/orbelhq/go/compare/v2.4.0...v2.5.0
 [2.4.0]: https://github.com/orbelhq/go/compare/v2.3.0...v2.4.0
