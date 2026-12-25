@@ -141,7 +141,8 @@ write, and why.
 
 ## The Database
 
-The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, the code of the domains stays the same:
+The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL, MySQL or MariaDB from 11.4, the code of the domains
+stays the same:
 
 1. Install the driver, `go get github.com/jackc/pgx/v5` or `go get github.com/go-sql-driver/mysql`.
 2. Import it in `bootstrap/app.go`, in place of that of SQLite: `_ "github.com/jackc/pgx/v5/stdlib"` or
@@ -155,7 +156,10 @@ The rows live in SQLite, in `storage/database.sqlite`. For PostgreSQL or MySQL, 
 | --- | --- |
 | SQLite | `id INTEGER PRIMARY KEY AUTOINCREMENT` |
 | PostgreSQL | `id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY` |
-| MySQL | `id BIGINT AUTO_INCREMENT PRIMARY KEY` |
+| MySQL, MariaDB | `id BIGINT AUTO_INCREMENT PRIMARY KEY` |
+
+On PostgreSQL, an index on a large table stops the writes while it is made. Give it a migration of its own, whose first line
+is `-- orbel:no-transaction` and whose only statement is `CREATE INDEX CONCURRENTLY ...`.
 
 ## Before Going Online
 
@@ -165,7 +169,9 @@ The routes that `orbel make resource` writes are open to anyone: protect those t
 Behind a proxy, set `TRUSTED_PROXIES`: otherwise every client shares the limit of the proxy address. `GET /health` answers
 while the API runs, and `GET /ready` answers `503` while its database is down, for a load balancer. When the API stops, the requests in flight get `SHUTDOWN_TIMEOUT` seconds, 10 by
 default: give the orchestrator a little more. `app.Handle("GET", "/metrics", handler)` mounts a standard `http.Handler`, such as
-that of your metrics: guard it, as anyone reaches it. It reads a body of 1 MiB at most, or of its `.MaxBody(10 << 20)`.
+that of your metrics: guard it, as anyone reaches it. It reads a body of 1 MiB at most, or of its `.MaxBody(10 << 20)`; with
+`.Deadline()`, its context ends in time to answer when the database is frozen. `LOG_FORMAT=json` and `ACCESS_LOG_LEVEL=info`
+write a line per request for the tool that collects the logs.
 The image checks itself with `orbel ready`, which asks `GET /ready`: Docker marks it unhealthy while its database is down.
 
 ## Documentation
