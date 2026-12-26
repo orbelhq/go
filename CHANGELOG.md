@@ -5,6 +5,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [2.10.0] - 2026-12-26
+
+### Changed
+
+- The core moves to [2.10.0](https://github.com/orbelhq/go-framework/releases/tag/v2.10.0), whose `orbel check` holds each file to
+  its role on the tables by the types of the code. The API runs as before; `orbel check` may refuse code that it let through.
+- The rules and the skills say where the storage has no place, and that `http/` calls a use case, never a port.
+
 ## [2.9.1] - 2026-12-25
 
 ### Fixed
@@ -387,7 +395,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.9.1...2.x
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.10.0...2.x
+[2.10.0]: https://github.com/orbelhq/go/compare/v2.9.1...v2.10.0
 [2.9.1]: https://github.com/orbelhq/go/compare/v2.9.0...v2.9.1
 [2.9.0]: https://github.com/orbelhq/go/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/orbelhq/go/compare/v2.7.0...v2.8.0

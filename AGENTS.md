@@ -108,23 +108,24 @@ Each folder of `internal/` is a domain. It is flat, one package, with a file per
 
 | File | Holds | Never uses |
 | --- | --- | --- |
-| `routes.go` | `Routes`: its endpoints | HTTP, SQL |
-| `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | SQL |
+| `routes.go` | `Routes`: its endpoints | HTTP, the storage, but to give it to the service |
+| `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | The storage |
 | `params.go` | What a client sends: a struct per route, its rules in tags | HTTP, the storage, any other role |
-| `response.go` | `Response`, the public JSON | HTTP, SQL, the service |
+| `response.go` | `Response`, the public JSON | HTTP, the storage, the service |
 | `service.go` | `Service`, the use cases on its table, which every other domain goes through | HTTP, the response |
 | `<model>.go` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
-move to the layers when the rules ask for it. `orbel check` holds them too:
+move to the layers when the rules ask for it. `orbel check` holds them too, and follows the types: a table is refused where it
+has no place, however many files give it.
 
 | Folder or file | Holds | Never uses |
 | --- | --- | --- |
 | `domain/` | The entities, their rules, their errors, and the ports | Anything but itself and what computes in the standard library |
 | `application/` | The use cases, a type each | `infrastructure/`, `http/`, Orbel, SQL, HTTP |
 | `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs, the `*Service` of another domain | `http/`, the core beside its tables |
-| `http/` | The routes, the handler, the params and the response | `infrastructure/`, SQL |
-| `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain |
+| `http/` | The routes, the handler, the params and the response | `infrastructure/`, the storage, a port: it calls a use case |
+| `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain, a table: it gives the storage to the adapter |
 | `service.go` | Only when another domain calls this one: `NewService(storage)`, the use cases that it may call | `http/` |
 
 - The `domain/` of a domain in layers has no `json` tag: the response and the row each have their own form, which they
