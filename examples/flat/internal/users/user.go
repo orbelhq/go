@@ -1,6 +1,6 @@
 package users
 
-import "github.com/orbelhq/go-framework/v2/domain"
+import "github.com/orbelhq/go-framework/v3/domain"
 
 // User is a user as it is stored. The API shows it as a Response, its public contract.
 type User struct {

@@ -3,7 +3,7 @@
 The single source of rules for every agent and every human. `CLAUDE.md`, `.github/copilot-instructions.md` and
 `.cursor/rules/project.mdc` only point here.
 
-This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework/v2`, that
+This is the skeleton of the Orbel framework for Go: an API built with `github.com/orbelhq/go-framework/v3`, that
 only serves JSON. The framework itself never lives here. The project starts empty: `examples/` shows how a domain is
 written.
 
@@ -34,7 +34,8 @@ could not run is reported as not run, with its cause, never as passed.
 | Write the table that the routes with `.Idempotent()` need | `orbel make migration idempotency` |
 | Fill the tables with fake rows | `orbel make seed orders`, `orbel db seed` |
 | Erase the database and apply the migrations again | `orbel db reset` |
-| Start the next API version | `orbel version new` |
+| Serve a domain or an entry written by hand | `go generate ./...` |
+| Open the next API version | `orbel version new` |
 | Show the versions and settings | `orbel about` |
 | Start, follow and stop with Docker | `orbel up`, `orbel logs`, `orbel down` |
 | Install the skills for the coding agents | `orbel ai install` |
@@ -95,9 +96,11 @@ each one keeps each concept.
 
 ## Where code goes
 
-`cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` sets what every domain shares: the
+`cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` holds what the project adds to Orbel: the
 middlewares, one of your own in `bootstrap/middleware/`, which uses no storage, the limit of each client and the seeds,
-`app.Seeds(seeds.Users)`. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`.
+`app.Seeds(seeds.Users)`, a second version, `app.Versions(2)`, and the webhooks, `app.Routes(payments.Webhooks(app))`. Never list
+a domain there: Orbel finds each folder of `internal/`, and `go generate ./...` writes `bootstrap/domains_gen.go`, which nobody
+edits.
 `database/migrations/` holds the tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
 There is no `config/` folder: a setting is a variable of `.env`, and what does not change with the server is code, in
@@ -108,7 +111,7 @@ Each folder of `internal/` is a domain. It is flat, one package, with a file per
 
 | File | Holds | Never uses |
 | --- | --- | --- |
-| `routes.go` | `Routes`: its endpoints | HTTP, the storage, but to give it to the service |
+| `routes.go` | `Routes`: its endpoints, `RoutesV2` for those of version 2 | HTTP, the storage, but to give it to the service |
 | `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | The storage |
 | `params.go` | What a client sends: a struct per route, its rules in tags | HTTP, the storage, any other role |
 | `response.go` | `Response`, the public JSON | HTTP, the storage, the service |

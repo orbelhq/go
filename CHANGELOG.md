@@ -5,8 +5,12 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-
 ### Changed
+
+- **Breaking:** the core is `github.com/orbelhq/go-framework/v3`. Its [upgrade
+  guide](https://github.com/orbelhq/go-framework/blob/main/UPGRADE.md) says how to move a project.
+- **Breaking:** Orbel finds the domains of `internal/`: `bootstrap/routes.go` is gone, `go generate ./...` writes
+  `bootstrap/domains_gen.go`, and `bootstrap/app.go` holds what the project adds, in the function `configure`.
 
 - The skill `orbel-endpoint` publishes a product with `PUT /products/{id}/publication`, where its example had a verb in the
   path, and says that a path names a thing.

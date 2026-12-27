@@ -1,8 +1,8 @@
 package users
 
 import (
-	orbel "github.com/orbelhq/go-framework/v2"
-	"github.com/orbelhq/go-framework/v2/store"
+	orbel "github.com/orbelhq/go-framework/v3"
+	"github.com/orbelhq/go-framework/v3/store"
 )
 
 // Handler answers the routes of the users. An unknown id answers 404 by itself.

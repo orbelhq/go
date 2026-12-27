@@ -1,6 +1,6 @@
 package http
 
-import orbel "github.com/orbelhq/go-framework/v2"
+import orbel "github.com/orbelhq/go-framework/v3"
 
 // Routes are the routes of the orders, for the module to declare.
 //

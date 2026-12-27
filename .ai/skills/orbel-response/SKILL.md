@@ -39,5 +39,5 @@ A `GET` whose answer changes rarely says `.Cache(time.Hour)`: a client uses it f
 | An error of a pure domain, listed by `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))` | The status given there |
 | `problem.New(403, "...")`, in a handler | The status, for a refusal of HTTP |
 
-The errors of `github.com/orbelhq/go-framework/v2/domain` know no HTTP. Every error is a problem document (RFC 9457). Any
+The errors of `github.com/orbelhq/go-framework/v3/domain` know no HTTP. Every error is a problem document (RFC 9457). Any
 other one answers `500`, is logged, and shows its cause only when `APP_DEBUG=true`.

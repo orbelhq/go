@@ -5,7 +5,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/orbelhq/go-framework/v2/store"
+	"github.com/orbelhq/go-framework/v3/store"
 
 	"app/internal/users"
 )

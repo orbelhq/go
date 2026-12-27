@@ -4,7 +4,7 @@ package users
 import (
 	"context"
 
-	"github.com/orbelhq/go-framework/v2/store"
+	"github.com/orbelhq/go-framework/v3/store"
 )
 
 // Service reads and changes the users. Every other domain goes through it.

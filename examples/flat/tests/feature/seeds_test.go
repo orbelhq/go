@@ -3,7 +3,7 @@ package feature_test
 import (
 	"testing"
 
-	"github.com/orbelhq/go-framework/v2/orbeltest"
+	"github.com/orbelhq/go-framework/v3/orbeltest"
 
 	"app/bootstrap"
 )

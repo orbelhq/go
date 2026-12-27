@@ -5,8 +5,8 @@ import (
 	"context"
 	"errors"
 
-	orbeldomain "github.com/orbelhq/go-framework/v2/domain"
-	"github.com/orbelhq/go-framework/v2/store"
+	orbeldomain "github.com/orbelhq/go-framework/v3/domain"
+	"github.com/orbelhq/go-framework/v3/store"
 
 	"app/internal/orders/domain"
 )

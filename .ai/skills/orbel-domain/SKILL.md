@@ -24,7 +24,8 @@ The first word is the name of the model in PascalCase, then come its fields: `st
 | `database/migrations/<number>_create_products.sql` | Its table |
 | `tests/feature/products/products_test.go` | The tests that call its routes as a client does |
 
-It adds `products.Routes(app)` to the last version of `bootstrap/routes.go`. Then add the bounds of each field to `params.go`, a
+The API serves it under `/v1`: Orbel finds each folder of `internal/`, whose list is in `bootstrap/domains_gen.go`. For a
+domain that you write by hand, run `go generate ./...`, never edit that file. Then add the bounds of each field to `params.go`, a
 `UNIQUE` constraint to the migration where one is needed, and run `orbel check`.
 
 Design first: when the contract is already an OpenAPI document in JSON, `orbel make api openapi.json` writes a domain for
@@ -42,7 +43,7 @@ code would not follow, such as a free `pattern`: write that domain with `make re
 
 When the rules of a domain weigh more than its storage, write it in layers: AGENTS.md says what each one holds, and
 `examples/layered/` shows the orders. In a project without the examples, they are at
-https://github.com/orbelhq/go/tree/2.x/examples/layered.
+https://github.com/orbelhq/go/tree/main/examples/layered.
 
 1. `domain/`: the entity and its rules, its errors, and the port of its storage, an interface. It imports only what
    computes in the standard library, such as `errors`, `time` or `crypto/rand`, and has no `json` tag: the response and
@@ -52,8 +53,8 @@ https://github.com/orbelhq/go/tree/2.x/examples/layered.
 4. `http/`: the routes, the handler, the params and the response. The handler calls a use case, never the port.
 5. `module.go`: `orders.Module(app)` builds them all, gives the errors a status with
    `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))`, for a type or for one
-   error such as `var ErrStale = errors.New("...")`, and gives the routes. List it in `bootstrap/routes.go`:
-   `app.Version(1, orders.Module(app))`.
+   error such as `var ErrStale = errors.New("...")`, and gives the routes. Orbel finds it: run
+   `go generate ./...`.
 6. To call another domain, a use case asks for a port, such as `domain.Prices`. Its adapter, in `infrastructure/`,
    receives `*products.Service`, and `module.go` builds it: `products.NewService(app.Storage())`.
 7. `service.go`, only when another domain calls this one: `orders.NewService(storage)` builds the adapters and gives the

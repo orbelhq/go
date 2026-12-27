@@ -1,8 +1,8 @@
 package users
 
-import orbel "github.com/orbelhq/go-framework/v2"
+import orbel "github.com/orbelhq/go-framework/v3"
 
-// Routes are the routes of the users: bootstrap/routes.go lists them in a version.
+// Routes are the routes of the users, that Orbel finds and serves under /v1.
 //
 // They are an example, open to anyone: before you put the API online, protect those that change something with
 // RequireSession(), or remove them.

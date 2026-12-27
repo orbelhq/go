@@ -2,7 +2,7 @@
 package orders
 
 import (
-	orbel "github.com/orbelhq/go-framework/v2"
+	orbel "github.com/orbelhq/go-framework/v3"
 
 	"app/internal/orders/application"
 	"app/internal/orders/domain"

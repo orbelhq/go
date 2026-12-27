@@ -47,8 +47,8 @@ the same arguments.
 
 | Path | What it holds |
 | --- | --- |
-| `bootstrap/app.go` | What every domain shares: the middlewares, the limit of each client, the seeds |
-| `bootstrap/routes.go` | The domains of each version, a line each |
+| `bootstrap/app.go` | What the project adds to Orbel: the middlewares, the limit of each client, the seeds, a second version |
+| `bootstrap/domains_gen.go` | The domains of `internal/`, that Orbel finds: `go generate ./...` writes it, and nobody edits it |
 | `internal/<domain>/` | A domain. `internal/` holds nothing else |
 | ↳ `routes.go` | Its endpoints |
 | ↳ `handler.go` | What answers each of them |
@@ -115,8 +115,11 @@ orbel make resource Product name:string price:number
 orbel migrate
 ```
 
-This writes the domain `internal/products/`, its migration and its tests, and adds `products.Routes(app)` to the last version
-of `bootstrap/routes.go`. A field is a `string`, `email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+This writes the domain `internal/products/`, its migration and its tests, and the API serves it under `/v1`. A field is a `string`,
+`email`, `url`, `uuid`, `date`, `datetime`, `integer`, `number` or `boolean`.
+
+A domain written by hand is served too: a folder of `internal/` with a function `Routes`, or `Module`. Run
+`go generate ./...` once it is there; `orbel check` and the tests say so when you forget.
 
 When the API is designed first, `orbel make api openapi.json` writes the same domain for each `POST /v1/products` of its
 OpenAPI document, with the fields of its JSON body. It leaves the domains that exist alone, and says what it could not
