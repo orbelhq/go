@@ -50,6 +50,9 @@ orbel migrate status                   # applied or pending
 ```
 
 Write the SQL of your database, with an integer `id` that it gives itself. An applied migration is never edited: add one.
+On PostgreSQL and MySQL, a file fails after 5 seconds behind a transaction that holds its table: run it again. On MySQL,
+write one `CREATE`, `ALTER` or `DROP` per file, as those before a failure stay. On PostgreSQL, index a large table in a file
+of its own, with the first line `-- orbel:no-transaction` and one `CREATE INDEX CONCURRENTLY`.
 
 ## Queries
 
@@ -60,7 +63,8 @@ loop: `FindMany(ctx, ids)` reads many rows at once.
 
 ## Seeds
 
-`database/seeds/<domain>.go` creates fake rows through the service, with `seeder.Add("products", 20, ...)`, and
-`bootstrap/routes.go` declares it with `app.Seeds(seeds.Users, seeds.Products)`. `examples/flat/database/seeds/users.go` is an example. `Fake`
-gives `Name()`, `Email()`, `Word()`, `Sentence(6)`, `Number(1, 100)`, `Bool()`, `Date()` and
-`store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them.
+`orbel make seed products` writes `database/seeds/products.go` and adds it to `app.Seeds(...)` in `bootstrap/app.go`. It
+creates fake rows through the service, with `seeder.Add("products", 20, ...)`. A seed comes after those whose rows it
+names. `examples/flat/database/seeds/` is an example. `Fake` gives `Name()`, `Email()`, `Word()`, `Sentence(6)`,
+`Number(1, 100)`, `Bool()`, `Date()` and `store.Pick(fake, []string{"draft", "published"})`. `orbel db seed` runs them
+all, in the order of that call; `orbel db reset` erases the database and applies the migrations again.

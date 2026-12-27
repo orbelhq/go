@@ -2,7 +2,6 @@
 !.env.example
 /api
 /orbel
-coverage.out
 /storage/*.sqlite*
 # What orbel ai install copies from .ai/skills
 /.claude/skills/
