@@ -10,8 +10,9 @@ description: Add or change an endpoint of an Orbel Go API. Use when adding a rou
 2. The use case in `service.go`: `func (s *Service) Publish(ctx context.Context, in PublishParams) (Product, error)`.
 3. A method in `handler.go`: `func (h *Handler) Publish(r *orbel.Request, in PublishParams) (Response, error)`.
 4. The route, in the list of `routes.go`:
-   `orbel.Post("/products/{id:int}/publish", handler.Publish).Summary("Publish a product")`. The method gives its input and
+   `orbel.Put("/products/{id:int}/publication", handler.Publish).Summary("Publish a product")`. The method gives its input and
    its output to the OpenAPI document.
+   A path names a thing, never an action: `PUT` a `publication`, not `POST` to `publish`.
 5. A test in `tests/feature/<domain>/<domain>_test.go`, then `orbel check`.
 
 | Read | With |
