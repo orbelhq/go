@@ -5,6 +5,134 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+
+### Changed
+
+- The skill `orbel-endpoint` publishes a product with `PUT /products/{id}/publication`, where its example had a verb in the
+  path, and says that a path names a thing.
+
+## [2.11.0] - 2026-12-26
+
+### Changed
+
+- The core moves to [2.11.0](https://github.com/orbelhq/go-framework/releases/tag/v2.11.0): with SQLite, the writes run in the
+  order in which they came. Under many writes at once, one could wait for more than a second behind those that came later.
+
+## [2.10.0] - 2026-12-26
+
+### Changed
+
+- The core moves to [2.10.0](https://github.com/orbelhq/go-framework/releases/tag/v2.10.0), whose `orbel check` holds each file to
+  its role on the tables by the types of the code. The API runs as before; `orbel check` may refuse code that it let through.
+- The rules and the skills say where the storage has no place, and that `http/` calls a use case, never a port.
+
+## [2.9.1] - 2026-12-25
+
+### Fixed
+
+- The core moves to [2.9.1](https://github.com/orbelhq/go-framework/releases/tag/v2.9.1): on macOS, `Sessions.Rotate` with the cache
+  files could give a session to several requests that rotate one token at once. A project changes nothing else.
+
+## [2.9.0] - 2026-12-25
+
+### Added
+
+- `.env.example` shows `LOG_FORMAT`: `text`, or `json` for a tool that collects the logs.
+- The README and the skill `orbel-data` say how a migration makes an index on a large table of PostgreSQL without stopping
+  the writes, and the README names MariaDB, from 11.4.
+
+### Changed
+
+- The core moves to [2.9.0](https://github.com/orbelhq/go-framework/releases/tag/v2.9.0), which knows MariaDB and writes its
+  log in JSON on demand. A project changes nothing.
+
+## [2.8.0] - 2026-12-25
+
+### Added
+
+- `.env.example` shows `MAX_CONNECTIONS_PER_CLIENT`, optional: the most connections that a client keeps open.
+
+### Changed
+
+- The core moves to [2.8.0](https://github.com/orbelhq/go-framework/releases/tag/v2.8.0), which follows the main database
+  to another server without a restart. A project changes nothing, unless it calls `Raw` on a `*sql.Conn`: see the
+  [upgrade guide](https://github.com/orbelhq/go-framework/blob/v2.8.0/UPGRADE.md#from-27-to-28).
+
+## [2.7.0] - 2026-12-24
+
+### Added
+
+- `.env.example` shows `DATABASE_READ_URL`, optional: a replica of the database, read only where the code asks for it.
+
+### Changed
+
+- The core moves to [2.7.0](https://github.com/orbelhq/go-framework/releases/tag/v2.7.0), which can read a replica of the
+  database. A project changes nothing.
+
+## [2.6.0] - 2026-12-24
+
+The core moves to [2.6.0](https://github.com/orbelhq/go-framework/releases/tag/v2.6.0): its
+[changelog](https://github.com/orbelhq/go-framework/blob/v2.6.0/CHANGELOG.md) lists what is new. A project changes nothing.
+
+### Changed
+
+- The skill `orbel-middleware` says how several machines share the limit of requests, and `orbel-versioning` what a proxy
+  sees of `Accept-Version`.
+
+## [2.5.0] - 2026-12-24
+
+The core moves to [2.5.0](https://github.com/orbelhq/go-framework/releases/tag/v2.5.0). Its
+[upgrade guide](https://github.com/orbelhq/go-framework/blob/v2.5.0/UPGRADE.md) names the three limits that a project may
+meet.
+
+### Added
+
+- The image and `compose.yaml` check the API with `orbel ready`: Docker marks it unhealthy while its database is down.
+- `DATABASE_TIMEOUT` in `.env.example`, 30 seconds.
+
+## [2.4.0] - 2026-12-24
+
+### Changed
+
+- The core moves to [2.4.0](https://github.com/orbelhq/go-framework/releases/tag/v2.4.0), which brings
+  `orbel make seed` and `orbel db reset`.
+- The seeds concern the database, not the routes: `bootstrap/app.go` declares them, `app.Seeds(seeds.Users)`, in
+  the order that they run. A project that declares them in `bootstrap/routes.go` still works.
+- The rules say how a domain calls one in layers: through its service, `service.go`, which that domain has only when
+  another one calls it. In layers, the call is in an adapter, behind a port.
+
+## [2.3.0] - 2026-12-24
+
+The core moves to [v2.3.0](https://github.com/orbelhq/go-framework/releases/tag/v2.3.0).
+
+### Changed
+
+- `cmd/api/main.go` calls `orbel.Serve(bootstrap.API)`: the framework reads the configuration, and stops the API on an interrupt
+  or a SIGTERM.
+
+## [2.2.0] - 2026-12-23
+
+The core moves to [v2.2.0](https://github.com/orbelhq/go-framework/releases/tag/v2.2.0).
+
+### Changed
+
+- The limits no longer count what only declares: `AGENTS.md` says it, and `.golangci.yml` leaves the lines of a function to
+  the strict step of `orbel check`.
+- `examples/layered`: the port of the orders names its error, `domain.ErrNotFound`, which the adapter gives instead of the
+  error of the table. An unknown order still answers `404`, whose detail no longer names the table.
+
+## [2.1.0] - 2026-12-23
+
+The core moves to [v2.1.0](https://github.com/orbelhq/go-framework/releases/tag/v2.1.0).
+
+### Added
+
+- `ACCESS_LOG_LEVEL` in `.env.example`: the level of the line that each request writes in the log.
+
+### Changed
+
+- `examples/layered` checks that a payment answers the `ETag` that the next change of the order sends.
+
 ## [2.0.0] - 2026-12-23
 
 The [upgrade guide](https://github.com/orbelhq/go-framework/blob/2.x/UPGRADE.md) of the core says how
@@ -40,7 +168,7 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires the core 2.0.0, `github.com/orbelhq/go-framework/v2`, whose `orbel check` refuses a Go package out of the
   folders of a project, such as `config/`, and a middleware of `bootstrap/middleware/` that uses the storage.
 
-## [1.2.0] - not released yet
+## [1.2.0] - 2026-12-23
 
 ### Added
 
@@ -54,7 +182,8 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
   The endpoints of the users are in `internal/users/interfaces/routes.go`. `routes/v1.go` and `routes/users.go` are gone.
 - The seeds are in `database/seeds/`, a file per domain, `users.go`, next to the migrations.
 - The email of a user is kept in lowercase: `Ada@Example.com` and `ada@example.com` were two users.
-- Requires the core at the commit that writes a new domain this way.
+- `.golangci.yml` is the copy of the rules of `orbel check` 1.2, which keep `problem` in the interface layer.
+- Requires the core 1.2.0.
 
 ## [1.1.1] - 2026-12-23
 
@@ -279,8 +408,21 @@ to move a project. The candidates of 2.0.0, `2.0.0-rc.1` and `2.0.0-rc.2`, have 
 - Requires `github.com/orbelhq/go-framework` v0.2.0: path parameters with `r.PathValue()`.
 - `AGENTS.md`, golangci-lint limits and CI on Go 1.26 and 1.27.
 
-[Unreleased]: https://github.com/orbelhq/go/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/orbelhq/go/compare/v2.11.0...2.x
+[2.11.0]: https://github.com/orbelhq/go/compare/v2.10.0...v2.11.0
+[2.10.0]: https://github.com/orbelhq/go/compare/v2.9.1...v2.10.0
+[2.9.1]: https://github.com/orbelhq/go/compare/v2.9.0...v2.9.1
+[2.9.0]: https://github.com/orbelhq/go/compare/v2.8.0...v2.9.0
+[2.8.0]: https://github.com/orbelhq/go/compare/v2.7.0...v2.8.0
+[2.7.0]: https://github.com/orbelhq/go/compare/v2.6.0...v2.7.0
+[2.6.0]: https://github.com/orbelhq/go/compare/v2.5.0...v2.6.0
+[2.5.0]: https://github.com/orbelhq/go/compare/v2.4.0...v2.5.0
+[2.4.0]: https://github.com/orbelhq/go/compare/v2.3.0...v2.4.0
+[2.3.0]: https://github.com/orbelhq/go/compare/v2.2.0...v2.3.0
+[2.2.0]: https://github.com/orbelhq/go/compare/v2.1.0...v2.2.0
+[2.1.0]: https://github.com/orbelhq/go/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/orbelhq/go/compare/v1.1.0...v2.0.0
+[1.2.0]: https://github.com/orbelhq/go/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/orbelhq/go/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/orbelhq/go/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/orbelhq/go/compare/v0.12.0...v1.0.0

@@ -71,6 +71,20 @@ func TestAnOrderIsPaidOnTheVersionThatTheClientRead(t *testing.T) {
 	}
 }
 
+func TestAPaymentAnswersTheVersionThatTheNextChangeSends(t *testing.T) {
+	api, path := apiWithOrder(t)
+	paid := api.Post(path+"/pay", nil, "If-Match", `"1"`).Header.Get("ETag")
+
+	if read := api.Get(path).Header.Get("ETag"); paid != `"2"` || read != paid {
+		t.Errorf("ETag = %s once paid, %s when read, want version 2", paid, read)
+	}
+
+	// 409: the version is the last one, and the order is closed.
+	if next := api.Post(path+"/cancel", nil, "If-Match", paid); next.Status != http.StatusConflict {
+		t.Errorf("cancel on the version of the payment = %d %s, want 409", next.Status, next.Body)
+	}
+}
+
 func TestAPaidOrderIsNotCancelled(t *testing.T) {
 	api, path := apiWithOrder(t)
 	api.Post(path+"/pay", nil, "If-Match", `"1"`)
@@ -88,9 +102,24 @@ func TestAPaidOrderIsNotCancelled(t *testing.T) {
 	}
 }
 
-func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
-	const unknown = "/v1/orders/0195f3a0-0000-7000-8000-000000000001"
+// unknown is the path of an order that nobody placed.
+const unknown = "/v1/orders/0195f3a0-0000-7000-8000-000000000001"
 
+func TestAnUnknownOrderIsMissingInTheWordsOfTheDomain(t *testing.T) {
+	api, _ := apiWithOrder(t)
+
+	for route, res := range map[string]*orbeltest.Response{
+		"show":   api.Get(unknown),
+		"pay":    api.Post(unknown+"/pay", nil, "If-Match", `"1"`),
+		"cancel": api.Post(unknown+"/cancel", nil, "If-Match", "*"),
+	} {
+		if res.Status != http.StatusNotFound || !strings.Contains(string(res.Body), `"detail":"no order has this id"`) {
+			t.Errorf("%s = %d %s, want 404 and why", route, res.Status, res.Body)
+		}
+	}
+}
+
+func TestAChangeNamesTheVersionThatItReadAndAnOrderThatExists(t *testing.T) {
 	api, path := apiWithOrder(t)
 
 	for expected, res := range map[int]*orbeltest.Response{

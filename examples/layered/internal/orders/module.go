@@ -16,6 +16,7 @@ func Module(app *orbel.App) orbel.Routes {
 
 	app.Problems(
 		orbel.ProblemOf[*domain.ClosedError](409).WithType("", "The order is closed"),
+		orbel.ProblemIs(domain.ErrNotFound, 404),
 		orbel.ProblemIs(domain.ErrStale, 412).WithType("", "The order has changed"),
 	)
 

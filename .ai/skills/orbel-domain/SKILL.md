@@ -49,8 +49,12 @@ https://github.com/orbelhq/go/tree/2.x/examples/layered.
    the row of the table have theirs.
 2. `application/`: a type for each use case, `PlaceOrder`, that receives the port and has one method, `Run`.
 3. `infrastructure/`: the adapter of the port, on a table or another API.
-4. `http/`: the routes, the handler, the params and the response.
+4. `http/`: the routes, the handler, the params and the response. The handler calls a use case, never the port.
 5. `module.go`: `orders.Module(app)` builds them all, gives the errors a status with
    `app.Problems(orbel.ProblemOf[*domain.ClosedError](409), orbel.ProblemIs(domain.ErrStale, 412))`, for a type or for one
    error such as `var ErrStale = errors.New("...")`, and gives the routes. List it in `bootstrap/routes.go`:
    `app.Version(1, orders.Module(app))`.
+6. To call another domain, a use case asks for a port, such as `domain.Prices`. Its adapter, in `infrastructure/`,
+   receives `*products.Service`, and `module.go` builds it: `products.NewService(app.Storage())`.
+7. `service.go`, only when another domain calls this one: `orders.NewService(storage)` builds the adapters and gives the
+   use cases that the others may call. `orbel check` refuses the `infrastructure/` of another domain.

@@ -1,5 +1,5 @@
 # The API in a small image: docker compose up, or orbel up.
-FROM golang:1.26.12@sha256:32e4116251cf38ec753a68834050bf4c973d3fd6678ffc02a0d932d1bcd4b0f3 AS build
+FROM golang:1.27.5@sha256:3e9fdd830830e9c6005d172aefd8a14aa1fd193c9975c6cb244b7810173f6d1a AS build
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
@@ -15,4 +15,6 @@ COPY database /app/database
 # Listen on every interface of the container: the port is published on 127.0.0.1 of the host only.
 ENV APP_ENV=production HOST=0.0.0.0 PORT=8000
 EXPOSE 8000
+# The orbel binary probes GET /ready, so a shell-less image needs no curl: unhealthy until the database answers.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=3 CMD ["/app/orbel", "ready"]
 ENTRYPOINT ["/app/api"]

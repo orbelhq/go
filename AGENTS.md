@@ -32,7 +32,8 @@ could not run is reported as not run, with its cause, never as passed.
 | Apply the migrations of `database/migrations` | `orbel migrate` (`orbel migrate status` lists them) |
 | Write the next migration | `orbel make migration create_posts` |
 | Write the table that the routes with `.Idempotent()` need | `orbel make migration idempotency` |
-| Fill the tables with fake rows | `orbel db seed` |
+| Fill the tables with fake rows | `orbel make seed orders`, `orbel db seed` |
+| Erase the database and apply the migrations again | `orbel db reset` |
 | Start the next API version | `orbel version new` |
 | Show the versions and settings | `orbel about` |
 | Start, follow and stop with Docker | `orbel up`, `orbel logs`, `orbel down` |
@@ -51,9 +52,9 @@ with the same arguments.
 | --- | --- | --- |
 | Cyclomatic complexity of a function | 5 | golangci-lint `cyclop` |
 | Statements in a function | 12 | golangci-lint `funlen` |
-| Lines of a function | 20 | golangci-lint `funlen` |
+| Lines of a function, beside its comments and the `orbel.Routes{...}` that it returns, unless a function literal is in this list | 20 | strict step |
 | Nesting of blocks (`if`, `for`, `range`, `switch`, `select`), function literals included | 2 | strict step |
-| Parameters of a function or a constructor, beside the receiver and a leading `context.Context` | 3 | strict step |
+| Parameters of a function or a constructor, beside the receiver and a leading `context.Context`. A constructor that only returns `T{...}` with each parameter in a field carries data, and has no limit; one that returns `&T{...}`, or that takes a pointer, a function, an interface or a channel, receives dependencies, and has it | 3 | strict step |
 | Vague names (`data`, `item(s)`, `temp`, `tmp`, `helper(s)`, `manager(s)`, `util(s)`, `foo`, `bar`, `baz`), as a whole name, whatever its case: `OrderItem` says its role | 0 | strict step |
 | Uses of a file of a domain against its role (see Where code goes) | 0 | strict step |
 | Go packages of the module out of `bootstrap/`, `bootstrap/middleware/`, `cmd/`, `database/`, `internal/` and `tests/` | 0 | strict step |
@@ -95,8 +96,8 @@ each one keeps each concept.
 ## Where code goes
 
 `cmd/api` starts the process and `cmd/orbel` the command `orbel`. `bootstrap/app.go` sets what every domain shares: the
-middlewares and the limit of each client, one of your own in `bootstrap/middleware/`, which uses no
-storage. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`, then the seeds.
+middlewares, one of your own in `bootstrap/middleware/`, which uses no storage, the limit of each client and the seeds,
+`app.Seeds(seeds.Users)`. `bootstrap/routes.go` lists the domains of each version, `app.Version(1, users.Routes(app))`.
 `database/migrations/` holds the tables, one `.sql` file per change, and `database/seeds/` the fake rows of `orbel db seed`, a file per domain.
 
 There is no `config/` folder: a setting is a variable of `.env`, and what does not change with the server is code, in
@@ -107,27 +108,29 @@ Each folder of `internal/` is a domain. It is flat, one package, with a file per
 
 | File | Holds | Never uses |
 | --- | --- | --- |
-| `routes.go` | `Routes`: its endpoints | HTTP, SQL |
-| `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | SQL |
+| `routes.go` | `Routes`: its endpoints | HTTP, the storage, but to give it to the service |
+| `handler.go` | `Handler`, what answers each route: it calls the service and gives the response | The storage |
 | `params.go` | What a client sends: a struct per route, its rules in tags | HTTP, the storage, any other role |
-| `response.go` | `Response`, the public JSON | HTTP, SQL, the service |
+| `response.go` | `Response`, the public JSON | HTTP, the storage, the service |
 | `service.go` | `Service`, the use cases on its table, which every other domain goes through | HTTP, the response |
 | `<model>.go` | The model: what is stored, and the rules that it keeps by itself | HTTP, the storage, any other role |
 
 A domain whose rules weigh more than its storage is written in layers instead, as `examples/layered/` shows. Start flat, and
-move to the layers when the rules ask for it. `orbel check` holds them too:
+move to the layers when the rules ask for it. `orbel check` holds them too, and follows the types: a table is refused where it
+has no place, however many files give it.
 
 | Folder or file | Holds | Never uses |
 | --- | --- | --- |
 | `domain/` | The entities, their rules, their errors, and the ports | Anything but itself and what computes in the standard library |
 | `application/` | The use cases, a type each | `infrastructure/`, `http/`, Orbel, SQL, HTTP |
-| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs | `http/`, the core beside its tables |
-| `http/` | The routes, the handler, the params and the response | `infrastructure/`, SQL |
-| `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain |
+| `infrastructure/` | The adapters of the ports: the tables, the clients of other APIs, the `*Service` of another domain | `http/`, the core beside its tables |
+| `http/` | The routes, the handler, the params and the response | `infrastructure/`, the storage, a port: it calls a use case |
+| `module.go` | `Module`: binds each port to its adapter, gives the errors a status, declares the routes | The entry of another domain, a table: it gives the storage to the adapter |
+| `service.go` | Only when another domain calls this one: `NewService(storage)`, the use cases that it may call | `http/` |
 
 - The `domain/` of a domain in layers has no `json` tag: the response and the row each have their own form, which they
   convert.
-- Another domain is reached through its `*Service`, received in a constructor, and its model:
+- Another domain, flat or in layers, is reached through its `*Service`, received in a constructor, and its model:
   `orders.NewService(storage, products)`. It never reads the table of another domain. A seed does the same.
 - A domain may add a file for a role of its own, such as the client of another API: `internal/orders/payments.go`.
   Nothing is written in advance: no empty file, second model, interface with one implementation or event without a need. The port of a

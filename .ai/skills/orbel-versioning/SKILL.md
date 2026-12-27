@@ -6,7 +6,8 @@ description: Version the routes of an Orbel Go API and document them. Use when a
 # Versions
 
 - `app.Version(1, products.Routes(app))` in `bootstrap/routes.go` is version 1, served under `/v1`: the routes of each domain. A
-  client can also send `Accept-Version: 1` on a path without a prefix.
+  client can also send `Accept-Version: 1` on a path without a prefix. A rule of a proxy that matches `/v1/...` does not see
+  that request: guard the routes in the API, or remove `Accept-Version` at the proxy.
 - A breaking change goes in a new version: `orbel version new` copies the domains of the last one in `app.Version(2, ...)`.
   Give the domain that breaks a function `RoutesV2`, and list it there in place of `Routes`. Adding a field or a route is
   not breaking.
